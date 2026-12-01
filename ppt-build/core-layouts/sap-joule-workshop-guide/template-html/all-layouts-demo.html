@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<title>SAP Joule Workshop Guide 風 — All Layouts Demo（非官方風格研究）</title>
+<style>
+/* ══════════════════════════════════════════════════════════════
+   SAP Joule Workshop Guide 風 — core-layouts 入庫 demo
+   非官方風格研究：只參考公開手冊的版面風格自行重做，不含任何 SAP 商標、logo 或原始素材
+   16:9．.slide 固定 1280×720px．px→pt 依 --px-per-pt 換算
+   ══════════════════════════════════════════════════════════════ */
+:root{
+  /* ── px→pt 換算層 ──────────────────────────────────────────
+     16:9 投影片 = 960pt 寬；本套 .slide 寬 1280px → 1px = 960/1280 = 0.75pt */
+  --slide-w:    1280px;
+  --px-per-pt:  0.75;      /* pt = px × 此值 */
+  --pt:         1.33333px; /* 1pt 換算成幾 px */
+
+  /* ── 中文排版基準（出處 chinese-font.md）── */
+  --lh-body:     1.65;
+  --lh-bullet:   1.75;
+  --ls-cn-head:  0.05em;
+
+  /* ── 字體堆疊（G2：一律以 Microsoft YaHei UI 起首）── */
+  --font-cn: 'Microsoft YaHei UI', 'PingFang TC', 'Noto Sans TC', sans-serif;
+
+  /* ── 色票（出處：原始手冊 PDF 封面 + P6/P20/P30/P45/P70/P80 視覺讀取；原始參考檔不隨外部版附上）── */
+  --bg-top:        #F0F7FF;
+  --bg-bottom:     #E8F3FF;
+  --ink-purple:    #1B1464;
+  --link-blue:     #2D7FF9;
+  --accent-violet: #7B4EF5;
+  --body-ink:      #30334E;
+  --muted:         #6E7194;
+  --white:         #FFFFFF;
+  --hex-tint:      #D8E6F7;
+  --cover-a:       #241154;
+  --cover-b:       #33208C;
+  --cover-c:       #4A2FB0;
+  --ribbon-purple: #4B2FAE;
+  --ribbon-magenta:#C6007E;
+  --statement-teal:#0F3D3D;
+  --card-border:   #DCE6F5;
+}
+
+*{ box-sizing:border-box; margin:0; padding:0; }
+body{ background:#2B2B33; font-family:var(--font-cn); }
+img{ max-width:none; }
+
+/* ── 檢視器外殼：與投影片內容分離，不納入 G1 稽核 ── */
+#viewer{ position:sticky; top:0; z-index:50; background:#1D1D24; color:#fff;
+  padding:10px 18px; display:flex; align-items:center; gap:14px; font-size:13px; }
+#viewer .demo-title{ font-weight:700; }
+#viewer .tabs{ display:flex; gap:6px; flex-wrap:wrap; }
+#viewer .tabs a{ color:#cfd3ff; text-decoration:none; background:#33333f; padding:4px 10px;
+  border-radius:999px; font-size:12px; }
+#viewer .tabs a:hover{ background:#4a4a5c; }
+#viewer .kbd{ margin-left:auto; color:#9a9aab; font-size:11px; }
+
+/* ── 投影片容器：垂直捲動 ── */
+#deck{ display:flex; flex-direction:column; align-items:center; gap:40px; padding:40px 0 100px; }
+.slide-label{ color:#9a9aab; font-size:12px; margin-bottom:-24px; align-self:flex-start;
+  margin-left:calc(50% - 640px); font-family: var(--font-cn); }
+
+/* ══════════════ .slide：固定 px 寬高，16:9，禁止 vw/%/clamp ══════════════ */
+.slide{
+  width: 1280px;
+  height: 720px;
+  position: relative;
+  overflow: hidden;
+  font-family: var(--font-cn);
+  color: var(--body-ink);
+  box-shadow: 0 8px 40px rgba(0,0,0,.5);
+  flex-shrink: 0;
+}
+
+/* 通用：頁角浮水印裝飾（左上三角旗） */
+.corner-flag{ position:absolute; top:0; left:0; width:64px; height:42px; }
+/* 通用：右下版權（裝飾性，u-pagenum class，≤12pt，不受 18pt 下限拘束） */
+.footer-copy.u-pagenum{ position:absolute; right:32px; bottom:20px; font-size:14px; color:var(--muted);
+  font-family: var(--font-cn); }
+.footer-copy.on-dark{ color:#C8B8F2; }
+.footer-copy b{ color:inherit; }
+
+/* 通用：角落緞帶（Optional / For Coach，裝飾性標籤，u-eyebrow class，≤12pt） */
+.ribbon{ position:absolute; top:0; right:0; width:150px; height:150px; overflow:hidden; }
+.ribbon span.u-eyebrow{ position:absolute; top:34px; right:-38px; width:190px; transform:rotate(45deg);
+  text-align:center; font-size:16px; font-weight:700; color:var(--white); padding:7px 0;
+  font-family: var(--font-cn); letter-spacing: var(--ls-cn-head); }
+.ribbon.optional span{ background:var(--ribbon-magenta); }
+.ribbon.coach span{ background:var(--ribbon-purple); }
+
+/* 漸層標題文字（signature） */
+.grad-text{
+  background: linear-gradient(90deg, var(--ink-purple) 0%, var(--link-blue) 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  font-weight: 800; letter-spacing: var(--ls-cn-head);
+}
+
+/* ══════════════ L1 封面 Cover ══════════════ */
+.slide-cover{
+  background: linear-gradient(135deg, var(--cover-a) 0%, var(--cover-b) 55%, var(--cover-c) 100%);
+  color: var(--white);
+}
+.slide-cover .brand-slot.u-eyebrow{ position:absolute; top:28px; font-size:15px; font-weight:700; color:#fff;
+  background:rgba(255,255,255,.12); padding:6px 14px; border-radius:6px; font-family: var(--font-cn); }
+.slide-cover .brand-slot.left{ left:32px; }
+.slide-cover .brand-slot.right{ right:32px; letter-spacing:1px; }
+.slide-cover .title-block{ position:absolute; left:54px; top:230px; width:480px; }
+.slide-cover .title-block h1{ font-size:52px; line-height:1.28; font-weight:800; color:#fff;
+  letter-spacing: var(--ls-cn-head); }
+.slide-cover .title-block .sub{ margin-top:22px; font-size:24px; color:#D9CCF5; font-weight:400; }
+.slide-cover .meta{ position:absolute; left:54px; bottom:70px; }
+.slide-cover .meta .v.u-note{ font-size:16px; font-weight:700; color:#fff; }
+.slide-cover .meta .d.u-note{ font-size:16px; color:#C8B8F2; margin-top:4px; }
+.slide-cover .photo-slot{ position:absolute; right:70px; top:64px; width:430px; height:580px;
+  border-radius:18px; background: linear-gradient(160deg, rgba(255,255,255,.14), rgba(255,255,255,.04));
+  border:1.5px dashed rgba(255,255,255,.4); display:flex; align-items:center; justify-content:center;
+  text-align:center; padding:40px; }
+.slide-cover .photo-slot span{ font-size:24px; color:#E4DAF9; line-height:var(--lh-body); }
+.slide-cover .spark{ position:absolute; width:34px; height:34px; }
+
+/* ══════════════ L2 章節扉頁 Section ══════════════ */
+.slide-section{ background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%); }
+.slide-section .bignum{ position:absolute; left:0; right:0; top:150px; text-align:center;
+  font-size:150px; font-weight:800; color:var(--hex-tint); letter-spacing:var(--ls-cn-head); }
+.slide-section .rule{ position:absolute; left:596px; top:322px; width:88px; height:2px; background:#D6DCF0; }
+.slide-section .title{ position:absolute; left:0; right:0; top:350px; text-align:center; }
+.slide-section .title h1{ font-size:76px; line-height:1.32; font-weight:800; letter-spacing:var(--ls-cn-head); }
+.slide-section .title h1 .b{ background:linear-gradient(90deg,var(--ink-purple),var(--link-blue));
+  -webkit-background-clip:text; background-clip:text; color:transparent; }
+
+/* ══════════════ L3 目錄 TOC ══════════════ */
+.slide-toc{ background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%); }
+.slide-toc .page-title{ position:absolute; left:0; right:0; top:46px; text-align:center;
+  font-size:48px; font-weight:800; letter-spacing:var(--ls-cn-head); }
+.slide-toc .rows{ position:absolute; left:80px; top:146px; width:1120px; }
+.slide-toc .row{ display:flex; align-items:center; gap:28px; padding:11px 0; border-bottom:1px solid #E1E9F7; }
+.slide-toc .row .n{ width:70px; font-size:44px; line-height:1; font-weight:800; color:var(--accent-violet); text-align:center; }
+.slide-toc .row .t h2{ font-size:28px; line-height:1.25; font-weight:700; color:var(--ink-purple); }
+.slide-toc .row .t p{ font-size:24px; line-height:1.25; color:var(--muted); margin-top:4px; }
+
+/* ══════════════ L4 五階段流程 Process ══════════════ */
+.slide-process{ background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%); }
+.slide-process .page-title{ position:absolute; left:0; right:0; top:40px; text-align:center; }
+.slide-process .page-title h1{ font-size:44px; font-weight:800; letter-spacing:var(--ls-cn-head); }
+.slide-process .page-title .sub{ font-size:24px; color:var(--body-ink); margin-top:6px; }
+.slide-process .intro{ position:absolute; top:170px; left:56px; width:1168px; display:flex; gap:48px; }
+.slide-process .intro p{ font-size:24px; line-height:var(--lh-body); color:var(--body-ink); flex:1; }
+.slide-process svg.curve{ position:absolute; left:60px; top:300px; width:1160px; height:210px; }
+.slide-process .phase-label{ position:absolute; font-size:30px; font-weight:800; color:var(--ink-purple);
+  width:190px; text-align:center; }
+.slide-process .phase-desc{ position:absolute; font-size:24px; color:var(--muted); width:210px;
+  text-align:center; line-height:var(--lh-body); }
+
+/* ══════════════ L5 六邊形四宮格 Hexagon ══════════════ */
+.slide-hexagon{ background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%); }
+.slide-hexagon .page-title{ position:absolute; left:0; right:0; top:44px; text-align:center; }
+.slide-hexagon .page-title h1{ font-size:44px; font-weight:800; letter-spacing:var(--ls-cn-head); }
+.slide-hexagon .page-title .sub{ font-size:24px; color:var(--body-ink); margin-top:6px; }
+.slide-hexagon .grid{ position:absolute; top:200px; left:60px; width:1160px; display:flex; gap:36px; }
+.slide-hexagon .card{ width:254px; text-align:center; }
+.slide-hexagon .hex{ width:254px; height:220px; clip-path: polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);
+  background:var(--white); border:1px solid var(--card-border); display:flex; align-items:center; justify-content:center; }
+.slide-hexagon .hex .icon-dot{ width:76px; height:76px; border-radius:50%;
+  background: radial-gradient(circle at 35% 30%, var(--accent-violet), var(--ink-purple));
+  display:flex; align-items:center; justify-content:center; }
+.slide-hexagon .hex .icon-dot img{ width:38px; height:38px; }
+.slide-hexagon .card h2{ margin-top:22px; font-size:26px; font-weight:700; color:var(--accent-violet);
+  line-height:1.35; }
+.slide-hexagon .card p{ margin-top:12px; font-size:24px; color:var(--body-ink); line-height:var(--lh-body); }
+
+/* ══════════════ L6 練習頁 Activity（左側說明 + 右側範本卡）══════════════ */
+.slide-activity{ background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%); }
+.slide-activity .side{ position:absolute; left:0; top:0; width:390px; height:720px; padding:44px 44px; }
+.slide-activity .eyebrow-num{ font-size:36px; line-height:1; font-weight:800; color:var(--link-blue); }
+.slide-activity .side h1{ font-size:44px; font-weight:800; color:var(--ink-purple); line-height:1.22;
+  margin-top:10px; letter-spacing: var(--ls-cn-head); }
+.slide-activity .rule{ width:56px; height:2px; background:#B9C4E0; margin:12px 0; }
+.slide-activity .meta{ display:flex; gap:26px; margin-bottom:14px; }
+.slide-activity .meta .m{ display:flex; align-items:center; gap:8px; font-size:24px; color:var(--body-ink); }
+.slide-activity .meta .dot{ width:26px; height:26px; border-radius:50%; background:var(--accent-violet);
+  flex-shrink:0; }
+.slide-activity .instr{ font-size:26px; font-weight:700; color:var(--body-ink); margin-bottom:10px;
+  line-height:1.3; }
+.slide-activity ul{ list-style:none; }
+.slide-activity li{ font-size:24px; line-height:var(--lh-bullet); color:var(--body-ink);
+  padding-left:22px; position:relative; margin-bottom:12px; }
+.slide-activity li::before{ content:"•"; position:absolute; left:0; color:var(--link-blue); font-weight:800; }
+.slide-activity .card{ position:absolute; left:428px; top:56px; width:812px; height:608px;
+  background:var(--white); border:2px solid var(--ink-purple); border-radius:22px; padding:32px; }
+.slide-activity .card h3{ font-size:26px; font-weight:800; color:var(--body-ink); margin-bottom:18px; }
+.slide-activity .board{ display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+.slide-activity .note.u-note{ background:#FDF1B8; border:1px solid #E9D77E; border-radius:6px; padding:14px;
+  font-size:16px; color:#4B4326; line-height:var(--lh-body); min-height:110px; }
+.slide-activity .note.blue{ background:#E4F0FF; border-color:#B9D3F5; color:var(--ink-purple); }
+.slide-activity .note.empty{ background:#F5F7FB; border:1px dashed #D3DAE8; color:#AEB6C9;
+  display:flex; align-items:center; justify-content:center; }
+
+/* ══════════════ L7 教練指引 Coach（雙欄）══════════════ */
+.slide-coach{ background: var(--white); }
+.slide-coach .left{ position:absolute; left:0; top:0; width:640px; height:720px; padding:56px 60px;
+  background:var(--white); }
+.slide-coach .right{ position:absolute; left:640px; top:0; width:640px; height:720px; padding:56px 60px;
+  background: linear-gradient(180deg, var(--bg-top), var(--bg-bottom)); }
+.slide-coach .eyebrow.u-eyebrow{ font-size:16px; color:var(--muted); font-weight:700; letter-spacing:1px; }
+.slide-coach .left h1{ font-size:44px; font-weight:800; color:var(--ink-purple); margin-top:10px;
+  line-height:1.2; letter-spacing: var(--ls-cn-head); }
+.slide-coach .steps-h{ font-size:24px; font-weight:800; color:var(--body-ink); margin:34px 0 20px;
+  letter-spacing:2px; }
+.slide-coach .step{ display:flex; gap:18px; margin-bottom:26px; }
+.slide-coach .step .circ.u-eyebrow{ width:42px; height:42px; border-radius:50%; background:var(--accent-violet);
+  color:#fff; font-size:16px; font-weight:800; display:flex; align-items:center; justify-content:center;
+  flex-shrink:0; }
+.slide-coach .step p{ font-size:24px; line-height:var(--lh-body); color:var(--body-ink); }
+.slide-coach .right h2{ font-size:30px; font-weight:800; color:var(--ink-purple); margin-bottom:22px; }
+.slide-coach .right ul{ list-style:none; }
+.slide-coach .right li{ font-size:24px; line-height:var(--lh-bullet); color:var(--body-ink);
+  margin-bottom:18px; }
+.slide-coach .right li .arrow{ color:var(--accent-violet); font-weight:800; margin-right:8px; }
+
+/* ══════════════ L8 大字宣言 Statement ══════════════ */
+.slide-statement{ background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%); }
+.slide-statement .left{ position:absolute; left:64px; top:150px; width:640px; }
+.slide-statement h1{ font-size:56px; line-height:1.35; font-weight:800; color:var(--statement-teal);
+  letter-spacing: var(--ls-cn-head); }
+.slide-statement h1 .accent{ color:var(--accent-violet); }
+.slide-statement .support{ margin-top:30px; font-size:24px; color:var(--body-ink); line-height:var(--lh-body); }
+.slide-statement .graphic{ position:absolute; right:100px; top:110px; width:480px; height:480px; }
+.slide-statement .graphic img.mesh{ position:absolute; inset:0; width:100%; height:100%; }
+.slide-statement .badge{ position:absolute; left:190px; top:190px; width:100px; height:100px; border-radius:50%;
+  background: radial-gradient(circle at 35% 30%, var(--accent-violet), var(--ink-purple));
+  display:flex; align-items:center; justify-content:center; box-shadow:0 12px 30px rgba(123,78,245,.45); }
+.slide-statement .badge img{ width:44px; height:44px; }
+</style>
+</head>
+<body>
+
+<div id="viewer">
+  <span class="demo-title">SAP Joule Workshop Guide 風 — All Layouts Demo（非官方風格研究）</span>
+  <div class="tabs">
+    <a href="#s-cover">01 封面</a>
+    <a href="#s-section">02 章節扉頁</a>
+    <a href="#s-toc">03 目錄</a>
+    <a href="#s-process">04 五階段流程</a>
+    <a href="#s-hexagon">05 六邊形四宮格</a>
+    <a href="#s-activity">06 練習頁</a>
+    <a href="#s-coach">07 教練指引</a>
+    <a href="#s-statement">08 大字宣言</a>
+  </div>
+  <span class="kbd">core-layouts / sap-joule-workshop-guide</span>
+</div>
+
+<div id="deck">
+
+<!-- ══════════════ L1 封面 ══════════════ -->
+<div class="slide-label" id="s-cover">L1 · slide-cover</div>
+<section class="slide slide-cover">
+  <div class="brand-slot left u-eyebrow">品牌 LOGO</div>
+  <div class="brand-slot right u-eyebrow">夥伴 LOGO</div>
+  <div class="title-block">
+    <h1>AI Agent<br>設計工作坊</h1>
+    <div class="sub">引導手冊</div>
+  </div>
+  <div class="meta">
+    <div class="v u-note">第 1 版</div>
+    <div class="d u-note">2026 年 9 月</div>
+  </div>
+  <div class="photo-slot"><span>建議置入<br>情境人物照<br>（真人商務照，滿版半身）</span></div>
+  <img class="spark" style="top:120px; right:150px;" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPHBhdGggZD0iTTMyIDIgQzMzIDIwIDM0IDMwIDYyIDMyIEMzNCAzNCAzMyA0NCAzMiA2MiBDMzEgNDQgMzAgMzQgMiAzMiBDMzAgMzAgMzEgMjAgMzIgMiBaIiBmaWxsPSIjN0I0RUY1Ii8+Cjwvc3ZnPgo=" alt="">
+  <img class="spark" style="width:22px;height:22px; top:400px; right:60px;" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPHBhdGggZD0iTTMyIDIgQzMzIDIwIDM0IDMwIDYyIDMyIEMzNCAzNCAzMyA0NCAzMiA2MiBDMzEgNDQgMzAgMzQgMiAzMiBDMzAgMzAgMzEgMjAgMzIgMiBaIiBmaWxsPSIjN0I0RUY1Ii8+Cjwvc3ZnPgo=" alt="">
+  <div class="footer-copy u-pagenum on-dark">© 2026 範例公司 版權所有｜機密文件</div>
+</section>
+
+<!-- ══════════════ L2 章節扉頁 ══════════════ -->
+<div class="slide-label" id="s-section">L2 · slide-section</div>
+<section class="slide slide-section">
+  <img class="corner-flag" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCAyNiI+CiAgPHBhdGggZD0iTTAgMCBINDAgTDQwIDEyIEwyMCAxMiBMMCAyNiBaIiBmaWxsPSIjNEIyRkFFIi8+Cjwvc3ZnPgo=" alt="">
+  <div class="bignum">01</div>
+  <div class="rule"></div>
+  <div class="title">
+    <h1><span class="b">導論與</span><br><span class="b">總覽</span></h1>
+  </div>
+  <div class="footer-copy u-pagenum">© 2026 範例公司 版權所有｜機密文件</div>
+</section>
+
+<!-- ══════════════ L3 目錄 ══════════════ -->
+<div class="slide-label" id="s-toc">L3 · slide-toc</div>
+<section class="slide slide-toc">
+  <img class="corner-flag" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCAyNiI+CiAgPHBhdGggZD0iTTAgMCBINDAgTDQwIDEyIEwyMCAxMiBMMCAyNiBaIiBmaWxsPSIjNEIyRkFFIi8+Cjwvc3ZnPgo=" alt="">
+  <div class="page-title grad-text">目錄</div>
+  <div class="rows">
+    <div class="row"><div class="n">1</div><div class="t"><h2>導論與總覽</h2><p>工作坊在整體方法論中的定位</p></div></div>
+    <div class="row"><div class="n">2</div><div class="t"><h2>工作坊前置準備</h2><p>場地、素材與角色分工需求</p></div></div>
+    <div class="row"><div class="n">3</div><div class="t"><h2>工作坊執行</h2><p>逐步練習流程與教練指引</p></div></div>
+    <div class="row"><div class="n">4</div><div class="t"><h2>後續行動</h2><p>導入落地的下一步規劃</p></div></div>
+    <div class="row"><div class="n">5</div><div class="t"><h2>精簡版方案</h2><p>三小時快閃版工作坊設計</p></div></div>
+  </div>
+  <div class="footer-copy u-pagenum">© 2026 範例公司 版權所有｜機密文件</div>
+</section>
+
+<!-- ══════════════ L4 五階段流程 ══════════════ -->
+<div class="slide-label" id="s-process">L4 · slide-process</div>
+<section class="slide slide-process">
+  <div class="page-title">
+    <h1><span class="b" style="background:linear-gradient(90deg,var(--ink-purple),var(--link-blue));-webkit-background-clip:text;background-clip:text;color:transparent;">從構想到落地的方法</span></h1>
+    <div class="sub">依序走完五個步驟的專案流程</div>
+  </div>
+  <div class="intro">
+    <p>這是一套範例流程，示範怎麼把一個還很模糊的想法，一步一步變成能實際上線的做法；每走一步，都先確認使用者真正的需要。</p>
+    <p>流程從調研現況開始，接著定義問題、設計方案、找小團隊試行，最後推廣到更多部門，共分為以下五個步驟。</p>
+  </div>
+  <svg class="curve" viewBox="0 0 1160 210" fill="none">
+    <path d="M20 40 C120 190 220 190 300 105 C380 190 480 190 560 105 C640 190 740 190 820 105 C900 190 1000 190 1080 40"
+          stroke="#1B1464" stroke-width="2.5"/>
+  </svg>
+  <div class="phase-label" style="left:20px; top:400px;">調研</div>
+  <div class="phase-label" style="left:236px; top:330px;">定義</div>
+  <div class="phase-label" style="left:496px; top:410px;">設計</div>
+  <div class="phase-label" style="left:756px; top:330px;">試行</div>
+  <div class="phase-label" style="left:1000px; top:400px;">推廣</div>
+  <div class="phase-desc" style="left:8px; top:470px;">盤點目前的做法，找出卡關的地方。</div>
+  <div class="phase-desc" style="left:226px; top:558px;">訪談第一線同仁，確認真正的需求。</div>
+  <div class="phase-desc" style="left:490px; top:470px;">畫出方案的草圖，做出可試的雛型。</div>
+  <div class="phase-desc" style="left:748px; top:558px;">先找小團隊試用，邊用邊修正做法。</div>
+  <div class="phase-desc" style="left:988px; top:470px;">整理成標準做法，推廣到各部門。</div>
+  <div class="footer-copy u-pagenum">© 2026 範例公司 版權所有｜機密文件</div>
+</section>
+
+<!-- ══════════════ L5 六邊形四宮格 ══════════════ -->
+<div class="slide-label" id="s-hexagon">L5 · slide-hexagon</div>
+<section class="slide slide-hexagon">
+  <img class="corner-flag" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCAyNiI+CiAgPHBhdGggZD0iTTAgMCBINDAgTDQwIDEyIEwyMCAxMiBMMCAyNiBaIiBmaWxsPSIjNEIyRkFFIi8+Cjwvc3ZnPgo=" alt="">
+  <div class="page-title">
+    <h1 class="grad-text">AI 工作坊四種形式</h1>
+    <div class="sub">依團隊需求挑選合適的形式</div>
+  </div>
+  <div class="grid">
+    <div class="card">
+      <div class="hex"><div class="icon-dot"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPHBhdGggZD0iTTMyIDIgQzMzIDIwIDM0IDMwIDYyIDMyIEMzNCAzNCAzMyA0NCAzMiA2MiBDMzEgNDQgMzAgMzQgMiAzMiBDMzAgMzAgMzEgMjAgMzIgMiBaIiBmaWxsPSIjZmZmZmZmIi8+Cjwvc3ZnPgo=" alt=""></div></div>
+      <h2>AI 入門<br>體驗課</h2>
+      <p>認識常用 AI 工具，<br>完成第一個小任務。</p>
+    </div>
+    <div class="card">
+      <div class="hex"><div class="icon-dot"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPHBhdGggZD0iTTMyIDIgQzMzIDIwIDM0IDMwIDYyIDMyIEMzNCAzNCAzMyA0NCAzMiA2MiBDMzEgNDQgMzAgMzQgMiAzMiBDMzAgMzAgMzEgMjAgMzIgMiBaIiBmaWxsPSIjZmZmZmZmIi8+Cjwvc3ZnPgo=" alt=""></div></div>
+      <h2>流程盤點<br>工作坊</h2>
+      <p>拆解日常工作流程，<br>挑出適合 AI 的步驟。</p>
+    </div>
+    <div class="card">
+      <div class="hex"><div class="icon-dot"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPHBhdGggZD0iTTMyIDIgQzMzIDIwIDM0IDMwIDYyIDMyIEMzNCAzNCAzMyA0NCAzMiA2MiBDMzEgNDQgMzAgMzQgMiAzMiBDMzAgMzAgMzEgMjAgMzIgMiBaIiBmaWxsPSIjZmZmZmZmIi8+Cjwvc3ZnPgo=" alt=""></div></div>
+      <h2>提示詞<br>實作課</h2>
+      <p>練習寫出清楚的指令，讓 AI 產出更穩定。</p>
+    </div>
+    <div class="card">
+      <div class="hex"><div class="icon-dot"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPHBhdGggZD0iTTMyIDIgQzMzIDIwIDM0IDMwIDYyIDMyIEMzNCAzNCAzMyA0NCAzMiA2MiBDMzEgNDQgMzAgMzQgMiAzMiBDMzAgMzAgMzEgMjAgMzIgMiBaIiBmaWxsPSIjZmZmZmZmIi8+Cjwvc3ZnPgo=" alt=""></div></div>
+      <h2>AI 助手<br>建置工作坊</h2>
+      <p>為團隊做出一個<br>天天用得上的助手。</p>
+    </div>
+  </div>
+  <div class="footer-copy u-pagenum">© 2026 範例公司 版權所有｜機密文件</div>
+</section>
+
+<!-- ══════════════ L6 練習頁 Activity ══════════════ -->
+<div class="slide-label" id="s-activity">L6 · slide-activity</div>
+<section class="slide slide-activity">
+  <div class="ribbon optional"><span class="u-eyebrow">選用</span></div>
+  <div class="side">
+    <div class="eyebrow-num">2.3</div>
+    <h1>替每項任務<br>找負責人</h1>
+    <div class="rule"></div>
+    <div class="meta">
+      <div class="m"><span class="dot"></span>20 分鐘</div>
+      <div class="m"><span class="dot"></span>分組進行</div>
+    </div>
+    <div class="instr">每項任務該交給<br>哪一位 AI 助手？</div>
+    <ul>
+      <li>依先後順序替任務編號，<br>能同時做的編同號。</li>
+      <li>標出難度：只需整理，<br>還是要做判斷？</li>
+      <li>替負責的助手取名字，<br>一位可兼多項任務。</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>任務分派表 — 範本</h3>
+    <div class="board">
+      <div class="note empty u-note">依難度與順序<br>排列任務卡</div>
+      <div class="note u-note">整理每天收到的<br>訂單異動與取消</div>
+      <div class="note empty u-note">負責助手：<br>待填入</div>
+      <div class="note blue u-note">依急迫程度<br>排序客服來信</div>
+      <div class="note empty u-note">負責助手：<br>分類員</div>
+      <div class="note u-note">依客戶購買紀錄<br>產生推薦清單</div>
+      <div class="note empty u-note">負責助手：<br>推薦員</div>
+      <div class="note blue u-note">寄出回覆信，<br>確認問題已處理</div>
+      <div class="note empty u-note">負責助手：<br>回信員</div>
+    </div>
+  </div>
+  <div class="footer-copy u-pagenum">© 2026 範例公司 版權所有｜機密文件</div>
+</section>
+
+<!-- ══════════════ L7 教練指引 Coach ══════════════ -->
+<div class="slide-label" id="s-coach">L7 · slide-coach</div>
+<section class="slide slide-coach">
+  <div class="ribbon coach"><span class="u-eyebrow">教練專用</span></div>
+  <div class="left">
+    <div class="eyebrow u-eyebrow">教練指引</div>
+    <h1>步驟四：<br>寫下工作步驟</h1>
+    <div class="steps-h">操作步驟</div>
+    <div class="step">
+      <div class="circ u-eyebrow">A</div>
+      <p>請學員把前面整理出的注意事項、工具和資料，排成助手可以照著做的步驟，並在每一步旁邊註明：這一步是收資料、做判斷，還是產出結果。</p>
+    </div>
+    <div class="step">
+      <div class="circ u-eyebrow">B</div>
+      <p>同時記下每一步要用到的工具和資料，以及哪些地方需要真人確認後才能往下走，可以參考前面練習整理出的風險清單。</p>
+    </div>
+  </div>
+  <div class="right">
+    <h2>小提醒</h2>
+    <ul>
+      <li><span class="arrow">▶</span>如果同一位助手要處理兩種差異很大的任務，建議分開寫，並在步驟裡註明是哪一項任務。</li>
+      <li><span class="arrow">▶</span>步驟寫完後，請另一組照著念一遍，看看有沒有哪一步說不清楚、需要補充說明。</li>
+    </ul>
+  </div>
+  <div class="footer-copy u-pagenum" style="right:60px;">© 2026 範例公司 版權所有｜機密文件</div>
+</section>
+
+<!-- ══════════════ L8 大字宣言 Statement ══════════════ -->
+<div class="slide-label" id="s-statement">L8 · slide-statement</div>
+<section class="slide slide-statement">
+  <img class="corner-flag" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCAyNiI+CiAgPHBhdGggZD0iTTAgMCBINDAgTDQwIDEyIEwyMCAxMiBMMCAyNiBaIiBmaWxsPSIjNEIyRkFFIi8+Cjwvc3ZnPgo=" alt="">
+  <div class="left">
+    <h1>想像你身邊<br>多了一位<br><span class="accent">AI 助手。</span></h1>
+    <div class="support">它能接手重複、繁瑣的步驟，讓你把時間留給需要判斷和溝通的工作，一起把目標做到位。</div>
+  </div>
+  <div class="graphic">
+    <img class="mesh" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgNDAwIj4KICA8ZyBzdHJva2U9IiNDOUJGRjAiIHN0cm9rZS13aWR0aD0iMSIgb3BhY2l0eT0iMC42IiBmaWxsPSJub25lIj4KICAgIDxwYXRoIGQ9Ik0yMDAgNjAgTDI4MCAxMTAgTDMyMCAyMDAgTDI4MCAzMDAgTDIwMCAzNDAgTDEyMCAzMDAgTDgwIDIwMCBMMTIwIDExMCBaIi8+CiAgICA8cGF0aCBkPSJNMjAwIDYwIEwyMDAgMzQwIE04MCAyMDAgTDMyMCAyMDAgTTEyMCAxMTAgTDI4MCAzMDAgTTI4MCAxMTAgTDEyMCAzMDAiLz4KICAgIDxjaXJjbGUgY3g9IjIwMCIgY3k9IjYwIiByPSIyOCIgZmlsbD0iI0YzRUVGQyIgc3Ryb2tlPSIjQjc5RUYwIi8+CiAgPC9nPgogIDxnIGZpbGw9IiM3QjRFRjUiPgogICAgPGNpcmNsZSBjeD0iMjAwIiBjeT0iNjAiIHI9IjUiLz48Y2lyY2xlIGN4PSIyODAiIGN5PSIxMTAiIHI9IjUiLz48Y2lyY2xlIGN4PSIzMjAiIGN5PSIyMDAiIHI9IjUiLz4KICAgIDxjaXJjbGUgY3g9IjI4MCIgY3k9IjMwMCIgcj0iNSIvPjxjaXJjbGUgY3g9IjIwMCIgY3k9IjM0MCIgcj0iNSIvPjxjaXJjbGUgY3g9IjEyMCIgY3k9IjMwMCIgcj0iNSIvPgogICAgPGNpcmNsZSBjeD0iODAiIGN5PSIyMDAiIHI9IjUiLz48Y2lyY2xlIGN4PSIxMjAiIGN5PSIxMTAiIHI9IjUiLz4KICA8L2c+Cjwvc3ZnPgo=" alt="">
+    <div class="badge"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPHBhdGggZD0iTTMyIDIgQzMzIDIwIDM0IDMwIDYyIDMyIEMzNCAzNCAzMyA0NCAzMiA2MiBDMzEgNDQgMzAgMzQgMiAzMiBDMzAgMzAgMzEgMjAgMzIgMiBaIiBmaWxsPSIjZmZmZmZmIi8+Cjwvc3ZnPgo=" alt=""></div>
+  </div>
+  <div class="footer-copy u-pagenum">© 2026 範例公司 版權所有｜機密文件</div>
+</section>
+
+</div>
+</body>
+</html>

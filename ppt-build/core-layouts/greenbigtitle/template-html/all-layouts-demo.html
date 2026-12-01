@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<title>Green Big Title — All Layouts Demo</title>
+<style>
+/* ─── DESIGN TOKENS ──────────────────────────────────────────
+   Source: core-layouts/greenbigtitle/layout.md（v2.0 重建，2026-09-16）
+   Slide: 960px × 540px = 16:9，1px = 1pt（960pt 寬標準 PowerPoint 換算）
+──────────────────────────────────────────────────────────── */
+:root{
+  --teal:   #2DDEC8;   /* 主色 teal — 僅用於深底文字 / 純色塊填色，禁用於白底文字 */
+  --deep:   #0D3330;   /* 深青 — 白底上取代 teal 的文字色（對比合規）*/
+  --mid:    #1DC8B0;   /* 中青 — 色票用 */
+  --pale:   #AAFAE5;   /* 淺薄荷 — 色票用 */
+  --black:  #000000;
+  --white:  #FFFFFF;
+  --hbkg:   #0C0C0C;   /* nav bar 底色 */
+  --ink:    #1A1A1A;   /* 白底內文 */
+  --line:   #222222;   /* hairline */
+  --note:   #7A7A7A;   /* 裝飾性小字（眉標／頁碼／圖片佔位）*/
+
+  --sans: 'Microsoft YaHei UI', 'PingFang TC', 'Noto Sans TC', Arial, 'Helvetica Neue', sans-serif;
+
+  /* ── px→pt 換算層 ──────────────────────────────────────────
+     .slide 寬 960px = 960pt（16:9 標準 PowerPoint 寬）→ 1px = 1pt
+  ─────────────────────────────────────────────────────────── */
+  --slide-w:    960px;
+  --px-per-pt:  1.0;
+  --pt:         1px;
+
+  /* ── 中文排版基準（出處 chinese-font.md）── */
+  --lh-body:    1.65;
+  --lh-bullet:  1.75;
+  --ls-cn-head: 0.03em;
+
+  /* ── 版面常數（% of 960×540）── */
+  --hbar: 11.07%;   /* nav bar 高 */
+  --lm:    3.15%;   /* 左邊距 */
+  --midx: 50.11%;   /* 雙欄分割 x */
+  --ct:   14.27%;   /* nav 下方內容起始 y */
+}
+
+*{ margin:0; padding:0; box-sizing:border-box; }
+
+body{
+  font-family: var(--sans);
+  background: #2b2b2b;
+  padding: 32px;
+}
+
+/* ─── 檢視器外殼（僅供 review，非投影片內容）───────────────── */
+#viewer{ max-width: 1024px; margin: 0 auto; }
+#viewer h1{ font-size: 26px; font-weight: 700; color:#fff; margin-bottom: 6px; }
+#viewer .doc-note{ font-size: 16px; color:#B8B8B8; margin-bottom: 30px; line-height:1.5; }
+.slide-label{ font-size: 20px; font-weight: 700; color:#fff; margin: 0 0 10px; }
+
+/* ─── SLIDE CONTAINER（固定 px，16:9）───────────────────────── */
+.slide{
+  width: 960px;
+  height: 540px;
+  position: relative;
+  overflow: hidden;
+  background: var(--white);
+  box-shadow: 0 8px 28px rgba(0,0,0,.55);
+  margin-bottom: 46px;
+  font-family: var(--sans);
+  color: var(--ink);
+}
+
+/* ─── 共用元件 ──────────────────────────────────────────────── */
+
+/* Nav bar（黑底，適用 s02–s10）*/
+.nb{ position:absolute; top:0; left:0; right:0; height:var(--hbar); background:var(--hbkg); z-index:10; }
+.nb .nl.u-eyebrow{ position:absolute; left:var(--lm); top:0; bottom:0; display:flex; align-items:center;
+  color:var(--teal); font-size:12px; font-weight:700; letter-spacing:.06em; }
+.nb .nc.u-eyebrow{ position:absolute; left:0; right:0; top:0; bottom:0; display:flex; align-items:center; justify-content:center;
+  color:var(--teal); font-size:12px; font-weight:700; letter-spacing:.06em; }
+.nb .nr.u-eyebrow{ position:absolute; right:var(--lm); top:0; bottom:0; display:flex; align-items:center;
+  color:var(--white); font-size:12px; font-weight:700; }
+
+/* 頁碼（裝飾性）*/
+.pgn.u-pagenum{ position:absolute; right:var(--lm); bottom:3.7%; font-size:12px; font-weight:700; color:var(--ink); }
+
+/* 照片佔位（裝飾性）*/
+.ph{ position:absolute; background:#c7c7c7; overflow:hidden; }
+.ph.u-note::after{ content:'PHOTO'; position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+  font-size:10px; color:#8a8a8a; letter-spacing:.2em; }
+
+/* Hairline（分隔線，非文字）*/
+.hl{ position:absolute; height:2px; background:var(--line); }
+
+/* 大字 Impact 標題（disp）*/
+.disp{ position:absolute; font-family:var(--sans); font-weight:900; color:var(--black);
+  line-height:1.06; letter-spacing:var(--ls-cn-head); }
+
+/* 條列項目（core values / comm guidelines）— 單行短句設計，line-height 用 1.3（非長段落，chinese-font.md 的 1.65 段落行高規範不適用於此類單行清單）*/
+.item-t{ font-size:22px; font-weight:700; color:var(--deep); padding:4px 0 2px; }
+.item-d{ font-size:20px; color:var(--ink); line-height:1.3; padding-bottom:8px; max-width:100%; }
+.item-l{ height:1px; background:var(--line); margin:1px 0 5px; }
+
+/* Logo mark SVG（3 階梯形色塊 + 門形缺口，viewBox 0 0 60 40）—
+   全套重複使用，向量繪製，無可抽取點陣素材（見 layout.md「無可抽素材」）*/
+
+/* ═══════════════════════════════════════════
+   01 封面 COVER
+═══════════════════════════════════════════ */
+#s01{ background:var(--black); }
+#s01 .nb-cover{ position:absolute; top:0; left:0; right:0; height:var(--hbar); background:var(--hbkg); z-index:10; }
+#s01 .nb-logo{ position:absolute; left:var(--lm); top:0; bottom:0; display:flex; align-items:center; gap:6px;
+  color:var(--white); font-size:12px; font-weight:700; }
+#s01 .nb-tag{ position:absolute; right:var(--lm); top:0; bottom:0; display:flex; align-items:center;
+  color:var(--white); font-size:12px; }
+#s01 .cv-teal{ position:absolute; top:var(--hbar); left:0; width:91.52%; bottom:0; background:var(--teal); }
+#s01 .cv-strip{ position:absolute; top:var(--hbar); right:0; width:8.48%; bottom:0; background:var(--black); }
+#s01 .cv-sep{ position:absolute; top:50.93%; left:3.52%; right:9%; height:2px; background:rgba(0,0,0,.28); }
+#s01 .t-brand{ top:15%; left:3.52%; right:9%; font-size:84px; }
+#s01 .t-guidelines{ top:51%; left:3.52%; right:9%; font-size:66px; }
+
+/* ═══════════════════════════════════════════
+   02 關於品牌 ABOUT（左圖 + 右文）
+═══════════════════════════════════════════ */
+#s02 .ph-l{ top:var(--ct); left:var(--lm); width:46.51%; height:82.27%; }
+#s02 .rt{ position:absolute; top:40%; left:55.5%; width:400px; font-size:36px; font-weight:700; color:var(--deep); }
+#s02 .hl-r{ top:49%; left:55.5%; width:400px; }
+#s02 .body-r{ position:absolute; top:52%; left:55.5%; width:400px; height:190px; font-size:20px; color:var(--ink);
+  line-height:var(--lh-body); overflow:hidden; }
+
+/* ═══════════════════════════════════════════
+   03 核心價值 CORE VALUES（左標題 + 右圖 + 條列）
+═══════════════════════════════════════════ */
+#s03 .lm-tl{ position:absolute; top:15%; left:var(--lm); height:14%; }
+#s03 .t-cv{ bottom:5%; left:var(--lm); width:44%; font-size:68px; }
+#s03 .ph-r{ top:var(--ct); left:var(--midx); right:var(--lm); height:34%; }
+#s03 .items{ position:absolute; top:49%; left:var(--midx); width:430px; overflow:hidden; }
+
+/* ═══════════════════════════════════════════
+   04 語氣調性 VOICE & TONE（左標題 + 右圖 + 底部文字）
+═══════════════════════════════════════════ */
+#s04 .t-vt{ top:20%; left:var(--lm); width:46.51%; font-size:68px; }
+#s04 .ph-r{ top:var(--ct); left:57.01%; right:var(--lm); height:49.33%; }
+#s04 .hl-b{ top:71%; left:var(--lm); right:var(--lm); }
+#s04 .body-b{ position:absolute; top:74%; left:var(--lm); width:520px; height:70px; font-size:20px; color:var(--ink);
+  line-height:var(--lh-body); overflow:hidden; }
+
+/* ═══════════════════════════════════════════
+   05 溝通指南 COMMUNICATION GUIDELINES（全寬標題 + 右側條列）
+═══════════════════════════════════════════ */
+#s05 .t-cg{ top:18%; left:var(--lm); width:63.76%; font-size:64px; }
+#s05 .items-r{ position:absolute; top:44%; left:48.16%; width:430px; overflow:hidden; }
+
+/* ═══════════════════════════════════════════
+   06 標誌 LOGO（左圖 + 右：品牌字 + logo mark + 說明）
+═══════════════════════════════════════════ */
+#s06 .ph-l{ top:var(--ct); left:var(--lm); width:40%; height:82.27%; }
+#s06 .logo-word{ position:absolute; top:34%; left:52%; font-family:var(--sans); font-weight:900;
+  font-size:48px; color:var(--black); }
+#s06 .lm-r{ position:absolute; top:26%; right:6%; height:22%; }
+#s06 .body-r{ position:absolute; top:62%; left:52%; width:400px; height:100px; font-size:20px; color:var(--ink);
+  line-height:var(--lh-body); overflow:hidden; }
+
+/* ═══════════════════════════════════════════
+   07 標誌版本 LOGO VARIANTS（頂部說明 + 3 欄：主要／次要／輔助）
+═══════════════════════════════════════════ */
+#s07 .cap-top{ position:absolute; top:var(--ct); left:var(--lm); width:800px; font-size:20px; color:var(--ink); }
+#s07 .logo-grid{ position:absolute; top:26%; left:var(--lm); right:var(--lm); bottom:10%;
+  display:flex; align-items:center; justify-content:space-around; }
+#s07 .lv{ display:flex; flex-direction:column; align-items:center; gap:14px; width:28%; }
+#s07 .lv-label{ font-size:20px; color:var(--ink); }
+#s07 .lv-horiz{ display:flex; align-items:center; gap:16px; }
+#s07 .wordmark-h{ font-family:var(--sans); font-weight:900; font-size:22px; color:var(--black); letter-spacing:.02em; }
+#s07 .wordmark-v{ font-family:var(--sans); font-weight:900; font-size:22px; color:var(--black); text-align:center; line-height:1.25; }
+
+/* ═══════════════════════════════════════════
+   08 色彩計畫 COLOR PALETTE（左標題 + 說明 / 右圖）
+═══════════════════════════════════════════ */
+#s08 .t-cp{ top:16%; left:var(--lm); width:46%; font-size:68px; }
+#s08 .hl-cp{ top:66%; left:var(--lm); width:460px; }
+#s08 .body-cp{ position:absolute; top:68.5%; left:var(--lm); width:460px; height:120px; font-size:20px; color:var(--ink);
+  line-height:var(--lh-body); overflow:hidden; }
+#s08 .ph-r{ top:var(--ct); left:65.11%; right:var(--lm); height:80%; }
+
+/* ═══════════════════════════════════════════
+   09 主色系統 PRIMARY COLORS（標籤 + 說明 + 4 色塊 + 色名）
+═══════════════════════════════════════════ */
+#s09 .pc-label{ position:absolute; top:15%; left:var(--lm); font-size:20px; font-weight:700; color:var(--ink); }
+#s09 .hl-pc{ top:21.5%; left:var(--lm); right:var(--lm); }
+#s09 .caption-pc{ position:absolute; top:24.5%; left:var(--lm); width:850px; font-size:20px; color:var(--ink); }
+#s09 .swatches{ position:absolute; top:34%; left:var(--lm); right:var(--lm); height:270px; display:flex; gap:16px; }
+#s09 .sw-wrap{ flex:1; display:flex; flex-direction:column; }
+#s09 .sw{ flex:1; border-radius:2px; }
+#s09 .sw-cap{ margin-top:8px; font-size:12px; color:var(--note); text-align:center; }
+
+/* ═══════════════════════════════════════════
+   10 標誌應用測試 LOGO ON BACKGROUNDS（說明 + 2×2 品牌色測試格）
+═══════════════════════════════════════════ */
+#s10 .eyebrow-title{ position:absolute; top:14%; left:var(--lm); font-size:24px; font-weight:700; color:var(--ink); }
+#s10 .caption-b{ position:absolute; top:20.5%; left:var(--lm); width:700px; font-size:20px; color:var(--ink); }
+#s10 .grid22{ position:absolute; top:31%; left:5.63%; right:var(--lm); bottom:4%;
+  display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; gap:2px; }
+#s10 .bc{ display:flex; align-items:center; justify-content:center; }
+#s10 .logo-h{ display:flex; align-items:center; gap:10px; font-family:var(--sans); font-weight:900;
+  font-size:20px; letter-spacing:.02em; }
+</style>
+</head>
+<body>
+
+<div id="viewer">
+  <h1>Green Big Title — All Layouts Demo</h1>
+  <p class="doc-note">core-layouts/greenbigtitle · 10 版型（品牌識別規範系統：黑 nav bar + Teal #2DDEC8 大字 impact）· 960×540px，16:9，1px=1pt</p>
+
+  <!-- ══════════════ 01 封面 COVER ══════════════ -->
+  <div class="slide-label">01 · 封面（COVER）</div>
+  <section class="slide" id="s01">
+    <div class="nb-cover">
+      <div class="nb-logo">
+        <svg viewBox="0 0 60 40" height="55%" fill="#2DDEC8">
+          <rect x="20" y="0" width="20" height="13"/><rect x="8" y="12" width="44" height="13"/>
+          <rect x="0" y="24" width="35" height="16"/><rect x="43" y="24" width="17" height="16"/>
+        </svg>
+        青竹設計
+      </div>
+      <div class="nb-tag">打造一致品牌體驗的完整規範</div>
+    </div>
+    <div class="cv-teal"></div>
+    <div class="cv-strip"></div>
+    <div class="cv-sep"></div>
+    <div class="disp t-brand">品牌</div>
+    <div class="disp t-guidelines">識別規範</div>
+  </section>
+
+  <!-- ══════════════ 02 關於品牌 ABOUT ══════════════ -->
+  <div class="slide-label">02 · 關於品牌（ABOUT）</div>
+  <section class="slide" id="s02">
+    <div class="nb"><div class="nl u-eyebrow">品牌規範</div><div class="nc u-eyebrow">青竹設計</div><div class="nr u-eyebrow">2026</div></div>
+    <div class="ph u-note ph-l"></div>
+    <div class="rt">關於這個品牌</div>
+    <div class="hl hl-r"></div>
+    <div class="body-r">
+      本手冊說明品牌如何在各種溝通管道中維持一致的視覺與語言形象，涵蓋標誌使用、色彩
+      系統、字體搭配與版面配置原則，確保對外溝通時傳遞清晰且值得信賴的品牌印象。
+    </div>
+    <div class="pgn u-pagenum">02</div>
+  </section>
+
+  <!-- ══════════════ 03 核心價值 CORE VALUES ══════════════ -->
+  <div class="slide-label">03 · 核心價值（CORE VALUES）</div>
+  <section class="slide" id="s03">
+    <div class="nb"><div class="nl u-eyebrow">品牌規範</div><div class="nc u-eyebrow">青竹設計</div><div class="nr u-eyebrow">2026</div></div>
+    <div class="lm-tl">
+      <svg viewBox="0 0 60 40" height="100%" fill="#2DDEC8">
+        <rect x="20" y="0" width="20" height="13"/><rect x="8" y="12" width="44" height="13"/>
+        <rect x="0" y="24" width="35" height="16"/><rect x="43" y="24" width="17" height="16"/>
+      </svg>
+    </div>
+    <div class="disp t-cv">核心<br>價值</div>
+    <div class="ph u-note ph-r"></div>
+    <div class="items">
+      <div class="item-t">創新突破</div>
+      <div class="item-d">勇於嘗試新方法，挑戰既有做法。</div>
+      <div class="item-l"></div>
+      <div class="item-t">誠信正直</div>
+      <div class="item-d">言行一致，建立長期信任關係。</div>
+      <div class="item-l"></div>
+      <div class="item-t">以人為本</div>
+      <div class="item-d">重視使用者需求，展現真誠關懷。</div>
+      <div class="item-l"></div>
+    </div>
+    <div class="pgn u-pagenum">03</div>
+  </section>
+
+  <!-- ══════════════ 04 語氣調性 VOICE & TONE ══════════════ -->
+  <div class="slide-label">04 · 語氣調性（VOICE &amp; TONE）</div>
+  <section class="slide" id="s04">
+    <div class="nb"><div class="nl u-eyebrow">品牌規範</div><div class="nc u-eyebrow">青竹設計</div><div class="nr u-eyebrow">2026</div></div>
+    <div class="disp t-vt">語氣<br>調性</div>
+    <div class="ph u-note ph-r"></div>
+    <div class="hl hl-b"></div>
+    <div class="body-b">
+      品牌語氣應保持一致但可依情境微調，展現專業與親切兼具的溝通溫度。
+    </div>
+    <div class="pgn u-pagenum">04</div>
+  </section>
+
+  <!-- ══════════════ 05 溝通指南 COMMUNICATION GUIDELINES ══════════════ -->
+  <div class="slide-label">05 · 溝通指南（COMMUNICATION GUIDELINES）</div>
+  <section class="slide" id="s05">
+    <div class="nb"><div class="nl u-eyebrow">品牌規範</div><div class="nc u-eyebrow">青竹設計</div><div class="nr u-eyebrow">2026</div></div>
+    <div class="disp t-cg">溝通<br>指南</div>
+    <div class="items-r">
+      <div class="item-t">溫暖有禮</div>
+      <div class="item-d">以尊重同理心對待每位對象。</div>
+      <div class="item-l"></div>
+      <div class="item-t">誠實坦率</div>
+      <div class="item-d">提供正確資訊，避免誇大模糊。</div>
+      <div class="item-l"></div>
+      <div class="item-t">簡潔清楚</div>
+      <div class="item-d">用簡單語言表達重點，避免冗長。</div>
+      <div class="item-l"></div>
+    </div>
+    <div class="pgn u-pagenum">05</div>
+  </section>
+
+  <!-- ══════════════ 06 標誌 LOGO ══════════════ -->
+  <div class="slide-label">06 · 標誌（LOGO）</div>
+  <section class="slide" id="s06">
+    <div class="nb"><div class="nl u-eyebrow">品牌規範</div><div class="nc u-eyebrow">青竹設計</div><div class="nr u-eyebrow">2026</div></div>
+    <div class="ph u-note ph-l"></div>
+    <div class="logo-word">青竹設計</div>
+    <div class="lm-r">
+      <svg viewBox="0 0 60 40" height="100%" fill="#2DDEC8">
+        <rect x="20" y="0" width="20" height="13"/><rect x="8" y="12" width="44" height="13"/>
+        <rect x="0" y="24" width="35" height="16"/><rect x="43" y="24" width="17" height="16"/>
+      </svg>
+    </div>
+    <div class="body-r">
+      以下說明標誌設計的核心概念，以及在不同版面與比例下的正確使用方式，
+      確保識別度與一致性。
+    </div>
+    <div class="pgn u-pagenum">06</div>
+  </section>
+
+  <!-- ══════════════ 07 標誌版本 LOGO VARIANTS ══════════════ -->
+  <div class="slide-label">07 · 標誌版本（LOGO VARIANTS）</div>
+  <section class="slide" id="s07">
+    <div class="nb"><div class="nl u-eyebrow">品牌規範</div><div class="nc u-eyebrow">青竹設計</div><div class="nr u-eyebrow">2026</div></div>
+    <div class="cap-top">依版面需求選用適合的標誌版本，維持一致的視覺比例。</div>
+    <div class="logo-grid">
+      <div class="lv">
+        <svg viewBox="0 0 60 40" height="60" fill="#2DDEC8">
+          <rect x="20" y="0" width="20" height="13"/><rect x="8" y="12" width="44" height="13"/>
+          <rect x="0" y="24" width="35" height="16"/><rect x="43" y="24" width="17" height="16"/>
+        </svg>
+        <div class="wordmark-v">青竹<br>設計</div>
+        <div class="lv-label">主要標誌</div>
+      </div>
+      <div class="lv">
+        <div class="lv-horiz">
+          <svg viewBox="0 0 60 40" height="40" fill="#2DDEC8">
+            <rect x="20" y="0" width="20" height="13"/><rect x="8" y="12" width="44" height="13"/>
+            <rect x="0" y="24" width="35" height="16"/><rect x="43" y="24" width="17" height="16"/>
+          </svg>
+          <div class="wordmark-h">青竹設計</div>
+        </div>
+        <div class="lv-label">次要標誌</div>
+      </div>
+      <div class="lv">
+        <svg viewBox="0 0 60 40" height="80" fill="#2DDEC8">
+          <rect x="20" y="0" width="20" height="13"/><rect x="8" y="12" width="44" height="13"/>
+          <rect x="0" y="24" width="35" height="16"/><rect x="43" y="24" width="17" height="16"/>
+        </svg>
+        <div class="lv-label">輔助圖標</div>
+      </div>
+    </div>
+    <div class="pgn u-pagenum">07</div>
+  </section>
+
+  <!-- ══════════════ 08 色彩計畫 COLOR PALETTE ══════════════ -->
+  <div class="slide-label">08 · 色彩計畫（COLOR PALETTE）</div>
+  <section class="slide" id="s08">
+    <div class="nb"><div class="nl u-eyebrow">品牌規範</div><div class="nc u-eyebrow">青竹設計</div><div class="nr u-eyebrow">2026</div></div>
+    <div class="disp t-cp">色彩<br>計畫</div>
+    <div class="hl hl-cp"></div>
+    <div class="body-cp">
+      色彩是品牌識別中最直接的視覺語言，以下呈現主色與輔助色的使用比例與搭配原則，
+      協助您在各種素材中維持一致的視覺印象。
+    </div>
+    <div class="ph u-note ph-r"></div>
+    <div class="pgn u-pagenum">08</div>
+  </section>
+
+  <!-- ══════════════ 09 主色系統 PRIMARY COLORS ══════════════ -->
+  <div class="slide-label">09 · 主色系統（PRIMARY COLORS）</div>
+  <section class="slide" id="s09">
+    <div class="nb"><div class="nl u-eyebrow">品牌規範</div><div class="nc u-eyebrow">青竹設計</div><div class="nr u-eyebrow">2026</div></div>
+    <div class="pc-label">主色系統</div>
+    <div class="hl hl-pc"></div>
+    <div class="caption-pc">主色系統構成品牌視覺的核心印象，使用時請維持一致的明暗比例關係。</div>
+    <div class="swatches">
+      <div class="sw-wrap"><div class="sw" style="background:#0D3330;"></div><div class="sw-cap">深青</div></div>
+      <div class="sw-wrap"><div class="sw" style="background:#1DC8B0;"></div><div class="sw-cap">中青</div></div>
+      <div class="sw-wrap"><div class="sw" style="background:#2DDEC8;"></div><div class="sw-cap">主色青</div></div>
+      <div class="sw-wrap"><div class="sw" style="background:#AAFAE5;"></div><div class="sw-cap">淺薄荷</div></div>
+    </div>
+    <div class="pgn u-pagenum">09</div>
+  </section>
+
+  <!-- ══════════════ 10 標誌應用測試 LOGO ON BACKGROUNDS ══════════════ -->
+  <div class="slide-label">10 · 標誌應用測試（LOGO ON BACKGROUNDS）</div>
+  <section class="slide" id="s10">
+    <div class="nb"><div class="nl u-eyebrow">品牌規範</div><div class="nc u-eyebrow">青竹設計</div><div class="nr u-eyebrow">2026</div></div>
+    <div class="eyebrow-title">標誌應用測試</div>
+    <div class="caption-b">標誌需確保與背景有足夠對比，方能維持清晰可讀性與品牌識別度。</div>
+    <div class="grid22">
+      <div class="bc" style="background:#2DDEC8;">
+        <div class="logo-h" style="color:#000;">
+          <svg viewBox="0 0 60 40" height="22px" fill="#000">
+            <rect x="20" y="0" width="20" height="13"/><rect x="8" y="12" width="44" height="13"/>
+            <rect x="0" y="24" width="35" height="16"/><rect x="43" y="24" width="17" height="16"/>
+          </svg>
+          青竹設計
+        </div>
+      </div>
+      <div class="bc" style="background:#000;">
+        <div class="logo-h" style="color:#2DDEC8;">
+          <svg viewBox="0 0 60 40" height="22px" fill="#2DDEC8">
+            <rect x="20" y="0" width="20" height="13"/><rect x="8" y="12" width="44" height="13"/>
+            <rect x="0" y="24" width="35" height="16"/><rect x="43" y="24" width="17" height="16"/>
+          </svg>
+          青竹設計
+        </div>
+      </div>
+      <div class="bc" style="background:#0D3330;">
+        <div class="logo-h" style="color:#2DDEC8;">
+          <svg viewBox="0 0 60 40" height="22px" fill="#2DDEC8">
+            <rect x="20" y="0" width="20" height="13"/><rect x="8" y="12" width="44" height="13"/>
+            <rect x="0" y="24" width="35" height="16"/><rect x="43" y="24" width="17" height="16"/>
+          </svg>
+          青竹設計
+        </div>
+      </div>
+      <div class="bc" style="background:#AAFAE5;">
+        <div class="logo-h" style="color:#000;">
+          <svg viewBox="0 0 60 40" height="22px" fill="#000">
+            <rect x="20" y="0" width="20" height="13"/><rect x="8" y="12" width="44" height="13"/>
+            <rect x="0" y="24" width="35" height="16"/><rect x="43" y="24" width="17" height="16"/>
+          </svg>
+          青竹設計
+        </div>
+      </div>
+    </div>
+    <div class="pgn u-pagenum">10</div>
+  </section>
+
+</div><!-- /viewer -->
+</body>
+</html>

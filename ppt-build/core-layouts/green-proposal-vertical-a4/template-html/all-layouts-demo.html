@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>green-proposal-vertical-a4 — All Layouts Demo</title>
+<style>
+/* ─── DESIGN TOKENS ───────────────────────────────────────
+   Source: core-layouts/green-proposal-vertical-a4/analysis.md
+   Canvas: A4 Portrait 210×297mm (1:1.414)
+   Entry: Step 3 入庫產物
+──────────────────────────────────────────────────────── */
+:root {
+  --lime:    #C8D800;
+  --dkgreen: #0D3D30;
+  --dkblue:  #1E2B4A;
+  --black:   #1A1A1A;
+  --white:   #FFFFFF;
+  --lgray:   #F2F2F2;
+  --border:  #DCDCDC;
+  --arrow:   #B0BEC5;
+  --lm: 6%;   /* left/right page margin */
+  --tm: 5%;   /* top margin */
+
+  /* ── px→pt 換算層（A4 直式 = 210mm = 595.28pt 寬，不是 16:9 的 960pt）──
+     本套 .page 寬 620px（width:min(620px,100%)）→ 1px = 0.96pt
+     反向用法：font-size: calc(11 * var(--pt));  ← 剛好 11pt（A4 內文常用）
+  ───────────────────────────────────────────────────────────────── */
+  --slide-w: 620px;
+  --px-per-pt: 0.96;     /* 1px 換算成幾 pt */
+  --pt: 1.0417px;        /* 1pt 換算成幾 px */
+
+  /* ── 中文排版基準 ── */
+  --lh-body: 1.65;       /* 中文內文行高 */
+  --lh-bullet: 1.75;     /* 中文條列行高 */
+  --ls-cn-head: 0.05em;  /* 中文標題字距上限 */
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family: 'Microsoft YaHei UI','PingFang TC','Noto Sans TC',Arial,'Helvetica Neue',sans-serif;
+  background:#1a1a1a; min-height:100vh; color:var(--black); }
+
+/* ─── CHROME ─── */
+#app-hdr { background:#111; padding:10px 18px;
+  display:flex; align-items:center; justify-content:space-between;
+  border-bottom:1px solid #333; }
+#app-hdr h1 { font-size:13px; color:var(--lime); }
+#app-hdr small { font-size:10px; color:#555; }
+#tabs { display:flex; overflow-x:auto; background:#111;
+  padding:7px 12px; gap:5px; border-bottom:1px solid #333;
+  scrollbar-width:thin; }
+#tabs button { background:#222; color:#888; border:1px solid #333;
+  border-radius:3px; padding:4px 10px; font-size:11px;
+  cursor:pointer; white-space:nowrap; transition:background .15s; }
+#tabs button.active { background:var(--lime); color:#000;
+  border-color:var(--lime); font-weight:bold; }
+#slide-area { padding:20px; display:flex; flex-direction:column;
+  align-items:center; gap:10px; }
+#kbd-hint { font-size:10px; color:#555; }
+
+/* ─── PAGE CONTAINER (A4 portrait) ─── */
+.page {
+  width: min(620px, 100%);
+  aspect-ratio: 210 / 297;
+  position: relative;
+  overflow: hidden;
+  background: var(--white);
+  box-shadow: 0 8px 32px rgba(0,0,0,.7);
+  display: none;
+}
+.page.active { display: block; }
+
+/* ─── SHARED COMPONENTS ─── */
+/* Photo placeholder */
+.ph { background: #b0b0b0; position:absolute;
+  display:flex; align-items:center; justify-content:center;
+  overflow:hidden; }
+.ph::after { content:'PHOTO'; font-size:clamp(5px,.8vw,11px);
+  color:#777; letter-spacing:.15em; }
+
+/* Lime right stripe (vertical accent bar) */
+.lime-stripe { position:absolute; right:0; top:0; bottom:0;
+  width:5.5%; background:var(--lime); }
+
+/* Eyebrow header bar */
+.eyebrow-bar { position:absolute; top:0; left:0; right:0;
+  height:4.5%;
+  display:flex; align-items:center; justify-content:space-between;
+  padding:0 var(--lm); border-bottom:.15% solid var(--border); }
+.eyebrow-l, .eyebrow-r { font-size:clamp(5px,.85vw,10px);
+  font-weight:700; color:var(--dkblue); letter-spacing:.06em; }
+
+/* Arrow icon box */
+.arrow-box { display:inline-flex; align-items:center;
+  justify-content:center;
+  width:clamp(10px,2.2vw,16px); height:clamp(10px,2.2vw,16px);
+  background:var(--arrow); color:var(--white);
+  font-size:clamp(6px,1.1vw,9px); font-weight:bold;
+  border-radius:2px; flex-shrink:0; }
+
+/* Metric card */
+.metric-card { border:1% solid var(--border); border-radius:2%;
+  padding:3% 4%; display:flex; flex-direction:column; gap:2%; }
+.metric-num { font-size:clamp(18px,6vw,55px); font-weight:900;
+  color:var(--dkblue); line-height:1; }
+.metric-label { font-size:clamp(6px,1vw,11px); color:#555; }
+
+/* Page footer */
+.pg-footer { position:absolute; bottom:2.5%; left:var(--lm); right:var(--lm);
+  display:flex; align-items:center; justify-content:space-between;
+  border-top:.15% solid var(--border); padding-top:1%; }
+.pg-num { font-size:clamp(5px,.8vw,9px); color:#888; font-weight:700; }
+.pg-url { font-size:clamp(5px,.8vw,9px); color:#888; }
+
+/* ═══════════════════════════════════════════
+   A — COVER
+   Dark forest green top + full-bleed photo bottom
+═══════════════════════════════════════════ */
+#sA .cover-top {
+  position:absolute; top:0; left:0; right:0; height:32%;
+  background:var(--dkgreen);
+}
+#sA .cover-brand {
+  position:absolute; top:3.5%; left:50%; transform:translateX(-50%);
+  display:flex; align-items:center; gap:1.5%;
+  color:var(--white); font-size:clamp(7px,1.4vw,15px); font-weight:700;
+  white-space:nowrap;
+}
+#sA .brand-icon {
+  width:clamp(10px,2.5vw,18px); height:clamp(10px,2.5vw,18px);
+  background:var(--white); border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  color:var(--dkgreen); font-size:clamp(6px,1.1vw,9px); font-weight:900;
+}
+#sA .cover-title {
+  position:absolute; top:10%; left:var(--lm);
+  font-size:clamp(22px,9vw,80px); font-weight:900;
+  color:var(--white); line-height:1.0;
+}
+#sA .cover-photo {
+  position:absolute; top:32%; left:0; right:0; bottom:0;
+}
+#sA .cover-quote {
+  position:absolute; top:40%; left:50%; right:var(--lm);
+  color:var(--white); font-size:clamp(7px,1.4vw,15px); font-weight:700;
+}
+#sA .quote-mark {
+  font-size:clamp(12px,3.5vw,32px); color:var(--white);
+  font-family:Georgia, serif; line-height:.8; margin-right:.5%;
+}
+#sA .cover-footer {
+  position:absolute; bottom:4%; left:var(--lm); right:var(--lm);
+  color:rgba(255,255,255,.75); font-size:clamp(5px,.9vw,11px);
+  display:flex; gap:6%;
+}
+#sA .cover-footer strong { color:var(--white); font-style:italic; }
+
+/* ═══════════════════════════════════════════
+   B — TABLE OF CONTENTS
+   White bg, large lime bold heading, 2-col numbered list
+═══════════════════════════════════════════ */
+#sB .toc-head {
+  position:absolute; top:var(--tm); left:var(--lm);
+  font-size:clamp(20px,7.5vw,65px); font-weight:900;
+  color:var(--lime); line-height:1.0;
+}
+#sB .toc-cols {
+  position:absolute; top:28%; left:var(--lm); right:var(--lm); bottom:8%;
+  display:flex; gap:6%;
+}
+#sB .toc-col { flex:1; display:flex; flex-direction:column; gap:5%; }
+#sB .toc-item { display:flex; align-items:flex-start; gap:4%; }
+#sB .toc-num { font-size:clamp(16px,5.5vw,50px); font-weight:900;
+  color:var(--lime); line-height:1.0; min-width:15%; }
+#sB .toc-name { font-size:clamp(6px,1.1vw,12px); font-weight:700;
+  color:var(--black); letter-spacing:.05em; line-height:var(--lh-body);
+  padding-top:2%; }
+
+/* ═══════════════════════════════════════════
+   C — ROUNDED BOXES (Company Overview)
+   Lime rounded title box + content rows
+═══════════════════════════════════════════ */
+#sC .top-grid {
+  position:absolute; top:var(--tm); left:var(--lm); right:var(--lm);
+  height:23%; display:flex; gap:2.5%;
+}
+#sC .title-box {
+  flex:3; background:var(--lime); border-radius:4%;
+  display:flex; align-items:center; padding:4% 5%;
+}
+#sC .title-box-text {
+  font-size:clamp(11px,3.5vw,32px); font-weight:900;
+  color:var(--black); line-height:1.1;
+}
+#sC .accent-box {
+  flex:1; background:var(--lime); border-radius:4%;
+  display:flex; align-items:center; justify-content:center;
+}
+#sC .check-circle {
+  width:clamp(14px,4vw,30px); height:clamp(14px,4vw,30px);
+  background:var(--white); border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  color:var(--lime); font-size:clamp(8px,2.2vw,18px); font-weight:900;
+}
+#sC .row1 {
+  position:absolute; top:30%; left:var(--lm); right:var(--lm);
+  height:27%; display:flex; gap:4%;
+}
+#sC .row1-text { flex:1; }
+#sC .row1-head { font-size:clamp(8px,1.8vw,16px); font-weight:700;
+  color:var(--black); margin-bottom:2%; }
+#sC .row1-body { font-size:clamp(5px,.9vw,10px); color:#444;
+  line-height:1.7; }
+#sC .row1-ph { flex:1; border-radius:3%; }
+#sC .row2 {
+  position:absolute; top:60%; left:var(--lm); right:var(--lm);
+  height:30%; display:flex; gap:4%;
+}
+#sC .row2-ph { flex:1; border-radius:3%; }
+#sC .row2-box {
+  flex:2; background:var(--lime); border-radius:4%;
+  padding:4% 5%;
+}
+#sC .row2-head { font-size:clamp(8px,1.8vw,16px); font-weight:700;
+  color:var(--black); margin-bottom:3%; }
+#sC .row2-body { font-size:clamp(5px,.9vw,10px); color:var(--black);
+  line-height:1.7; }
+
+/* ═══════════════════════════════════════════
+   D — HEADLINE HIGHLIGHTS
+   Large lime headline + photo/chart + bottom lime box
+═══════════════════════════════════════════ */
+#sD .d-head {
+  position:absolute; top:var(--tm); left:var(--lm);
+  width:55%; font-size:clamp(18px,7vw,62px); font-weight:900;
+  color:var(--lime); line-height:1.0;
+}
+#sD .d-icon {
+  position:absolute; top:var(--tm); right:var(--lm);
+  width:clamp(16px,4.5vw,36px); height:clamp(16px,4.5vw,36px);
+  background:var(--lime); border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  color:var(--black); font-size:clamp(8px,2vw,16px); font-weight:900;
+}
+#sD .d-mid {
+  position:absolute; top:18%; left:var(--lm); right:var(--lm);
+  height:44%; display:flex; gap:4%;
+}
+#sD .d-photo { flex:5; border-radius:3%; }
+#sD .d-right { flex:6; display:flex; flex-direction:column; gap:3%; }
+#sD .d-subhead { font-size:clamp(7px,1.5vw,14px); font-weight:700;
+  color:var(--black); }
+#sD .d-body { font-size:clamp(5px,.85vw,9px); color:#444;
+  line-height:var(--lh-body); flex:1; }
+#sD .d-chart { flex:5; background:var(--lgray); border-radius:2%;
+  display:flex; flex-direction:column; justify-content:flex-end;
+  padding:4%; gap:4%; }
+#sD .chart-bar { display:flex; align-items:center; gap:3%;
+  font-size:clamp(4px,.75vw,8px); color:#555; }
+#sD .bar-track { flex:1; height:clamp(4px,1vw,8px);
+  background:#ddd; border-radius:2px; overflow:hidden; }
+#sD .bar-fill { height:100%; border-radius:2px; }
+#sD .d-box {
+  position:absolute; bottom:7%; left:var(--lm); right:var(--lm);
+  background:var(--lime); border-radius:3%; padding:3.5% 5%;
+}
+#sD .d-box-head { font-size:clamp(7px,1.5vw,14px); font-weight:700;
+  color:var(--black); margin-bottom:2%; }
+#sD .d-box-body { font-size:clamp(5px,.85vw,9px); color:var(--black);
+  line-height:var(--lh-body); }
+
+/* ═══════════════════════════════════════════
+   E — SPLIT SECTION (Opportunities / Threats)
+   Top half white, bottom half lime; full-bleed photo right
+═══════════════════════════════════════════ */
+#sE .e-date {
+  position:absolute; top:2%; left:var(--lm);
+  font-size:clamp(5px,.85vw,9px); color:#666;
+}
+#sE .e-top {
+  position:absolute; top:4%; left:0; right:0; height:47%;
+  background:var(--lgray);
+}
+#sE .e-bot {
+  position:absolute; top:47%; left:0; right:0; bottom:0;
+  background:var(--lime);
+}
+#sE .e-photo {
+  position:absolute; top:4%; right:0; bottom:0; width:50%;
+}
+#sE .e-opp-title {
+  position:absolute; top:9%; left:var(--lm);
+  font-size:clamp(18px,8vw,70px); font-weight:900;
+  color:var(--black); line-height:1; font-family:'Arial Black',Impact,sans-serif;
+}
+#sE .e-opp-list {
+  position:absolute; top:30%; left:var(--lm); width:44%;
+  font-size:clamp(6px,1.1vw,12px); color:var(--black);
+  line-height:2;
+}
+#sE .e-thr-title {
+  position:absolute; top:51%; left:var(--lm);
+  font-size:clamp(18px,8vw,70px); font-weight:900;
+  color:var(--black); line-height:1; font-family:'Arial Black',Impact,sans-serif;
+}
+#sE .e-thr-list {
+  position:absolute; top:72%; left:var(--lm); width:44%;
+  font-size:clamp(6px,1.1vw,12px); color:var(--black);
+  line-height:2;
+}
+#sE .e-footer {
+  position:absolute; bottom:2%; left:var(--lm); right:var(--lm);
+  display:flex; justify-content:space-between;
+  font-size:clamp(4px,.75vw,8px); color:#888;
+}
+
+/* ═══════════════════════════════════════════
+   F — GOALS + KPI
+   Eyebrow header, title+lime box, full photo, lime KPI row
+═══════════════════════════════════════════ */
+#sF .f-title {
+  position:absolute; top:7%; left:var(--lm); width:50%;
+  font-size:clamp(14px,5vw,44px); font-weight:700;
+  color:var(--black); line-height:1.1;
+}
+#sF .f-box {
+  position:absolute; top:7%; right:var(--lm); width:34%;
+  background:var(--lime); border-radius:3%; padding:3.5% 4%;
+}
+#sF .f-box-text { font-size:clamp(6px,1.1vw,12px);
+  color:var(--black); line-height:var(--lh-body); }
+#sF .f-photo {
+  position:absolute; top:28%; left:0; right:0; height:27%;
+}
+#sF .f-kpi {
+  position:absolute; top:57%; left:0; right:0; height:22%;
+  background:var(--lime); display:flex;
+  align-items:center; padding:0 var(--lm); gap:5%;
+}
+#sF .kpi-item { flex:1; }
+#sF .kpi-label { font-size:clamp(5px,.9vw,10px); color:var(--black);
+  margin-bottom:1%; }
+#sF .kpi-num { font-size:clamp(16px,6vw,54px); font-weight:900;
+  color:var(--black); line-height:1; }
+#sF .kpi-desc { font-size:clamp(4px,.75vw,8px); color:rgba(0,0,0,.6); }
+#sF .f-body {
+  position:absolute; top:81%; left:var(--lm); right:var(--lm);
+  font-size:clamp(5px,.85vw,9px); color:#444; line-height:1.7;
+}
+
+/* ═══════════════════════════════════════════
+   G — TIMELINE
+   Left photo+text, right 3 phase cards
+═══════════════════════════════════════════ */
+#sG .g-head {
+  position:absolute; top:var(--tm); left:var(--lm);
+  font-size:clamp(5px,.9vw,10px); font-weight:700;
+  color:var(--black); letter-spacing:.1em;
+}
+#sG .g-title {
+  position:absolute; top:9%; left:var(--lm);
+  font-size:clamp(14px,5.5vw,48px); font-weight:900;
+  color:var(--dkblue); line-height:1;
+}
+#sG .g-photo {
+  position:absolute; top:19%; left:var(--lm);
+  width:44%; height:42%; border-radius:3%;
+}
+#sG .g-body {
+  position:absolute; top:64%; left:var(--lm); width:44%;
+  font-size:clamp(5px,.85vw,9px); color:#444; line-height:1.7;
+}
+#sG .g-phases {
+  position:absolute; top:7%; right:var(--lm);
+  width:46%; bottom:8%;
+  display:flex; flex-direction:column; gap:3%;
+}
+#sG .g-phase {
+  flex:1; border:.2% solid var(--border); border-radius:3%;
+  padding:3% 4%; display:flex; flex-direction:column; gap:2%;
+  position:relative;
+}
+#sG .g-phase::after {
+  content:''; position:absolute; right:-2.5%; top:10%; bottom:10%;
+  width:2.5%; background:var(--lime); border-radius:0 3px 3px 0;
+}
+#sG .phase-label {
+  font-size:clamp(5px,.85vw,9px); color:#888; font-weight:700;
+  letter-spacing:.1em; display:flex; align-items:center; gap:2%;
+}
+#sG .phase-month {
+  font-size:clamp(10px,3.2vw,28px); font-weight:700;
+  color:var(--dkblue); line-height:1;
+}
+#sG .phase-body {
+  font-size:clamp(5px,.8vw,8px); color:#555; line-height:var(--lh-body);
+}
+
+/* ═══════════════════════════════════════════
+   H — ITEMS + PHOTO
+   Left: list with icon circles; Right: full-height photo
+═══════════════════════════════════════════ */
+#sH .h-brand {
+  position:absolute; top:var(--tm); left:var(--lm);
+  font-size:clamp(5px,.85vw,9px); font-weight:700; color:#888;
+  display:flex; align-items:center; gap:1.5%;
+}
+#sH .h-brand-icon {
+  width:clamp(8px,1.8vw,14px); height:clamp(8px,1.8vw,14px);
+  background:var(--dkblue); border-radius:3px; display:flex;
+  align-items:center; justify-content:center;
+}
+#sH .h-title {
+  position:absolute; top:8%; left:var(--lm); width:52%;
+  font-size:clamp(12px,4.5vw,40px); font-weight:700;
+  color:var(--black); line-height:1.1;
+}
+#sH .h-subhead {
+  position:absolute; top:22%; left:var(--lm); width:52%;
+  font-size:clamp(7px,1.3vw,13px); font-weight:700;
+  color:var(--black);
+}
+#sH .h-items {
+  position:absolute; top:27%; left:var(--lm); width:52%;
+  bottom:8%; display:flex; flex-direction:column; gap:3%;
+}
+#sH .h-item { display:flex; flex-direction:column; gap:1.5%; }
+#sH .h-item-head {
+  display:flex; align-items:center; gap:2.5%;
+  font-size:clamp(6px,1.1vw,12px); font-weight:700; color:var(--black);
+}
+#sH .h-item-icon {
+  width:clamp(10px,2.5vw,18px); height:clamp(10px,2.5vw,18px);
+  border-radius:50%; background:var(--lgray);
+  display:flex; align-items:center; justify-content:center;
+  font-size:clamp(6px,1.1vw,11px); flex-shrink:0;
+}
+#sH .h-item-body {
+  font-size:clamp(5px,.85vw,9px); color:#555; line-height:var(--lh-body);
+  padding-left:calc(clamp(10px,2.5vw,18px) + 2.5%);
+}
+#sH .h-photo {
+  position:absolute; top:var(--tm); right:var(--lm);
+  width:38%; bottom:8%; border-radius:3%;
+}
+
+/* ═══════════════════════════════════════════
+   I — METRICS + PHOTO
+   Left metric cards + right photo + lime stripe
+═══════════════════════════════════════════ */
+#sI .i-photo {
+  position:absolute; top:12%; right:5.5%; bottom:38%;
+  width:43%;
+}
+#sI .i-arrow {
+  position:absolute; top:50%; right:7%;
+  width:clamp(12px,3vw,22px); height:clamp(12px,3vw,22px);
+  background:var(--dkblue); border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  color:var(--white); font-size:clamp(7px,1.3vw,12px); font-weight:900;
+  transform:translateY(-50%);
+}
+#sI .i-cards {
+  position:absolute; top:12%; left:var(--lm);
+  width:46%; bottom:38%;
+  display:flex; flex-direction:column; gap:3%;
+}
+#sI .i-card {
+  flex:1; border:.2% solid var(--border); border-radius:2%;
+  padding:3% 4%; display:flex; gap:3%; align-items:center;
+}
+#sI .i-num { font-size:clamp(14px,5vw,44px); font-weight:900;
+  color:var(--dkblue); line-height:1; }
+#sI .i-desc { font-size:clamp(5px,.85vw,9px); color:#555; }
+#sI .i-body {
+  position:absolute; bottom:8%; left:var(--lm); right:5.5%;
+  font-size:clamp(5px,.82vw,9px); color:#444; line-height:var(--lh-bullet);
+}
+
+/* ═══════════════════════════════════════════
+   J — STATS GRID (Who We Are)
+   Top photo, 2×2 metric grid, lime stripe, body text
+═══════════════════════════════════════════ */
+#sJ .j-photo {
+  position:absolute; top:12%; left:var(--lm); right:5.5%; height:27%;
+}
+#sJ .j-arrow {
+  position:absolute; top:36%; right:7%;
+  width:clamp(12px,3vw,22px); height:clamp(12px,3vw,22px);
+  background:var(--dkblue); border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  color:var(--white); font-size:clamp(7px,1.3vw,12px); font-weight:900;
+}
+#sJ .j-grid {
+  position:absolute; top:41%; left:var(--lm); right:5.5%;
+  height:30%; display:grid;
+  grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; gap:2%;
+}
+#sJ .j-card {
+  border:.2% solid var(--border); border-radius:2%;
+  padding:3% 4%; display:flex; gap:3%; align-items:center;
+}
+#sJ .j-body {
+  position:absolute; bottom:7%; left:var(--lm); right:5.5%;
+  font-size:clamp(5px,.82vw,9px); color:#444; line-height:var(--lh-bullet);
+}
+
+/* ═══════════════════════════════════════════
+   K — VISION / MISSION
+   Left: white content (two sections); Right: full photo
+═══════════════════════════════════════════ */
+#sK .k-date {
+  position:absolute; top:2%; left:var(--lm);
+  font-size:clamp(5px,.85vw,9px); color:#666;
+}
+#sK .k-photo {
+  position:absolute; top:4%; right:0; bottom:5%; width:36%;
+}
+#sK .k-vision-title {
+  position:absolute; top:9%; left:var(--lm);
+  font-size:clamp(18px,7.5vw,66px); font-weight:900;
+  color:var(--black); font-family:'Arial Black',Impact,sans-serif;
+}
+#sK .k-vision-body {
+  position:absolute; top:24%; left:var(--lm); width:56%;
+  font-size:clamp(6px,1vw,11px); color:#333; line-height:1.7;
+}
+#sK .k-divider {
+  position:absolute; top:45%; left:var(--lm); width:56%;
+  height:.15%; background:var(--border);
+}
+#sK .k-mission-title {
+  position:absolute; top:48%; left:var(--lm);
+  font-size:clamp(18px,7.5vw,66px); font-weight:900;
+  color:var(--lime); font-family:'Arial Black',Impact,sans-serif;
+}
+#sK .k-grid {
+  position:absolute; top:62%; left:var(--lm); width:56%;
+  bottom:6%; display:grid;
+  grid-template-columns:1fr 1fr; gap:2%;
+}
+#sK .k-cell { display:flex; flex-direction:column; }
+#sK .k-cell-head {
+  background:var(--lime); padding:1.5% 3%;
+  font-size:clamp(6px,1vw,11px); font-weight:700;
+  color:var(--black); border-radius:1px;
+}
+#sK .k-cell-body {
+  padding:2% 0; font-size:clamp(5px,.82vw,9px);
+  color:#444; line-height:var(--lh-body);
+}
+#sK .k-footer {
+  position:absolute; bottom:1.5%; left:var(--lm); right:6%;
+  display:flex; justify-content:space-between;
+  font-size:clamp(4px,.72vw,8px); color:#aaa;
+}
+
+/* ═══════════════════════════════════════════
+   L — IMPACT STATEMENT
+   Large bold dark blue heading + bottom photo + lime box
+═══════════════════════════════════════════ */
+#sL .l-brand {
+  position:absolute; top:var(--tm); left:var(--lm);
+  font-size:clamp(5px,.88vw,10px); font-weight:700; color:#888;
+}
+#sL .l-title {
+  position:absolute; top:10%; left:var(--lm); right:var(--lm);
+  font-size:clamp(18px,7vw,62px); font-weight:900;
+  color:var(--dkblue); line-height:1.15;
+}
+#sL .l-bottom {
+  position:absolute; top:54%; left:0; right:0; bottom:0;
+  display:flex;
+}
+#sL .l-photo { flex:2; }
+#sL .l-box {
+  flex:1.2; background:var(--lime); padding:5%;
+  display:flex; flex-direction:column; gap:4%;
+}
+#sL .l-box-head { font-size:clamp(8px,1.8vw,16px); font-weight:700;
+  color:var(--black); }
+#sL .l-box-body { font-size:clamp(5px,.85vw,9px); color:var(--black);
+  line-height:1.7; flex:1; }
+</style>
+</head>
+<body>
+
+<div id="app-hdr">
+  <h1>green-proposal-vertical-a4 — All Layouts Demo</h1>
+  <small>core-layouts/green-proposal-vertical-a4 · 12 layouts · A4 Portrait · Step 3 入庫產物</small>
+</div>
+
+<div id="tabs">
+  <button class="active" onclick="go(0)">A Cover</button>
+  <button onclick="go(1)">B TOC</button>
+  <button onclick="go(2)">C RoundedBoxes</button>
+  <button onclick="go(3)">D HeadlineHighlights</button>
+  <button onclick="go(4)">E SplitSection</button>
+  <button onclick="go(5)">F GoalsKPI</button>
+  <button onclick="go(6)">G Timeline</button>
+  <button onclick="go(7)">H ItemsPhoto</button>
+  <button onclick="go(8)">I MetricsPhoto</button>
+  <button onclick="go(9)">J StatsGrid</button>
+  <button onclick="go(10)">K VisionMission</button>
+  <button onclick="go(11)">L ImpactStatement</button>
+</div>
+
+<div id="slide-area">
+<small id="kbd-hint">← → 鍵切換 · 點 tab 直接跳</small>
+
+<!-- A — COVER -->
+<div class="page active" id="sA">
+  <div class="cover-top"></div>
+  <div class="cover-brand">
+    <div class="brand-icon">©</div>
+    Larana &amp; Co
+  </div>
+  <div class="cover-title">Project<br>Proposal</div>
+  <div class="cover-photo ph"></div>
+  <div class="cover-quote">
+    <span class="quote-mark">"</span>
+    SmartGreen<br>Community Park<br>Initiative
+  </div>
+  <div class="cover-footer">
+    <span>Prepared by:<br><strong>Larana &amp; Co Solutions</strong></span>
+    <span><strong>April 2025</strong></span>
+  </div>
+</div>
+
+<!-- B — TOC -->
+<div class="page" id="sB">
+  <div class="toc-head">TABLE OF<br>CONTENTS</div>
+  <div class="toc-cols">
+    <div class="toc-col">
+      <div class="toc-item">
+        <div class="toc-num">6</div>
+        <div class="toc-name">EMPLOYEE<br>SPOTLIGHT</div>
+      </div>
+      <div class="toc-item">
+        <div class="toc-num">7</div>
+        <div class="toc-name">SOCIAL<br>RESPONSIBILITY</div>
+      </div>
+      <div class="toc-item">
+        <div class="toc-num">8</div>
+        <div class="toc-name">FINANCIAL<br>STATEMENTS</div>
+      </div>
+      <div class="toc-item">
+        <div class="toc-num">9</div>
+        <div class="toc-name">FUTURE<br>OUTLOOK</div>
+      </div>
+      <div class="toc-item">
+        <div class="toc-num">10</div>
+        <div class="toc-name">CONTACT<br>INFORMATION</div>
+      </div>
+    </div>
+    <div class="toc-col">
+      <div class="toc-item">
+        <div class="toc-num">1</div>
+        <div class="toc-name">LETTER FROM<br>THE CEO</div>
+      </div>
+      <div class="toc-item">
+        <div class="toc-num">2</div>
+        <div class="toc-name">COMPANY<br>OVERVIEW</div>
+      </div>
+      <div class="toc-item">
+        <div class="toc-num">3</div>
+        <div class="toc-name">FINANCIAL<br>HIGHLIGHTS</div>
+      </div>
+      <div class="toc-item">
+        <div class="toc-num">4</div>
+        <div class="toc-name">PERFORMANCE<br>OVERVIEW</div>
+      </div>
+      <div class="toc-item">
+        <div class="toc-num">5</div>
+        <div class="toc-name">CLIENT SUCCESS<br>STORIES</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- C — ROUNDED BOXES -->
+<div class="page" id="sC">
+  <div class="top-grid">
+    <div class="title-box">
+      <div class="title-box-text">Company<br>Overview &amp;<br>Mission</div>
+    </div>
+    <div class="accent-box">
+      <div class="check-circle">✓</div>
+    </div>
+  </div>
+  <div class="row1">
+    <div class="row1-text">
+      <div class="row1-head">Who We Are</div>
+      <div class="row1-body">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Cras tempor suscipit venenatis. Curabitur eleifend nulla ut tempus gravida. Donec eleifend, est vel fermentum fermentum, urna nibh venenatis nulla, quis molestie risus lorem in metus.</div>
+    </div>
+    <div class="ph row1-ph"></div>
+  </div>
+  <div class="row2">
+    <div class="ph row2-ph"></div>
+    <div class="row2-box">
+      <div class="row2-head">Vision &amp; Mission</div>
+      <div class="row2-body">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Cras tempor suscipit venenatis. Curabitur eleifend nulla ut tempus gravida. Donec eleifend, est vel fermentum fermentum, urna nibh venenatis nulla.</div>
+    </div>
+  </div>
+</div>
+
+<!-- D — HEADLINE HIGHLIGHTS -->
+<div class="page" id="sD">
+  <div class="d-head">Highlights<br>of the Year</div>
+  <div class="d-icon">›</div>
+  <div class="d-mid">
+    <div class="ph d-photo"></div>
+    <div class="d-right">
+      <div class="d-subhead">Business Milestones</div>
+      <div class="d-body">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Cras tempor suscipit venenatis. Curabitur eleifend nulla ut tempus gravida.</div>
+      <div class="d-chart">
+        <div class="chart-bar">Item 1
+          <div class="bar-track"><div class="bar-fill" style="width:30%;background:#999"></div></div>
+          <div class="bar-track"><div class="bar-fill" style="width:45%;background:var(--lime)"></div></div>
+        </div>
+        <div class="chart-bar">Item 2
+          <div class="bar-track"><div class="bar-fill" style="width:50%;background:#999"></div></div>
+          <div class="bar-track"><div class="bar-fill" style="width:75%;background:var(--lime)"></div></div>
+        </div>
+        <div class="chart-bar">Item 3
+          <div class="bar-track"><div class="bar-fill" style="width:80%;background:#999"></div></div>
+          <div class="bar-track"><div class="bar-fill" style="width:90%;background:var(--lime)"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="d-box">
+    <div class="d-box-head">Awards &amp; Recognition</div>
+    <div class="d-box-body">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Cras tempor suscipit venenatis. Curabitur eleifend nulla ut tempus gravida. Donec eleifend, est vel fermentum fermentum, urna nibh venenatis nulla, quis molestie risus in metus.</div>
+  </div>
+</div>
+
+<!-- E — SPLIT SECTION -->
+<div class="page" id="sE">
+  <div class="e-date">February 15, 2038</div>
+  <div class="e-top"></div>
+  <div class="e-bot"></div>
+  <div class="ph e-photo"></div>
+  <div class="e-opp-title">OPPOR-<br>TUNITIES</div>
+  <div class="e-opp-list">
+    • New Market Target<br>
+    • Millennials Awareness<br>
+    • New Public Infrastructure<br>
+    • 5G Connection Implementation<br>
+    • Capital Investment Potential
+  </div>
+  <div class="e-thr-title">THREATS</div>
+  <div class="e-thr-list">
+    • High Level of Employee Turn Over<br>
+    • New Competitors From Other Country<br>
+    • Impact of Climate Change
+  </div>
+  <div class="e-footer">
+    <span>06</span>
+    <span>www.reallygreatsite.com</span>
+  </div>
+</div>
+
+<!-- F — GOALS + KPI -->
+<div class="page" id="sF">
+  <div class="eyebrow-bar">
+    <span class="eyebrow-l">THYNK UNLIMITED</span>
+    <span class="eyebrow-r">PROJECT PROPOSAL</span>
+  </div>
+  <div class="f-title">Goals and<br>Objectives</div>
+  <div class="f-box">
+    <div class="f-box-text">Think Unlimited aim to enhance their digital marketing strategies to significantly boost online presence and revenue.</div>
+  </div>
+  <div class="ph f-photo"></div>
+  <div class="f-kpi">
+    <div class="kpi-item">
+      <div class="kpi-label">Sales</div>
+      <div class="kpi-num">20%</div>
+      <div class="kpi-desc">Achieve in within the first year.</div>
+    </div>
+    <div class="kpi-item">
+      <div class="kpi-label">Website Traffic</div>
+      <div class="kpi-num">+30%</div>
+      <div class="kpi-desc">Increase in 6 months.</div>
+    </div>
+    <div class="kpi-item">
+      <div class="kpi-label">Social Media Engagement</div>
+      <div class="kpi-num">25%</div>
+      <div class="kpi-desc">Improve in 3 months.</div>
+    </div>
+  </div>
+  <div class="f-body">Our primary objectives include increasing website traffic by 30% within the next six months, improving social media engagement by 25%, and driving a 20% increase in sales revenue within the first year.</div>
+  <div class="pg-footer">
+    <span class="pg-num"></span>
+    <span class="pg-url">04</span>
+  </div>
+</div>
+
+<!-- G — TIMELINE -->
+<div class="page" id="sG">
+  <div class="eyebrow-bar">
+    <span class="eyebrow-l">SOLUTION</span>
+    <span class="eyebrow-r"></span>
+  </div>
+  <div class="g-title">Timeline</div>
+  <div class="ph g-photo"></div>
+  <div class="g-body">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation.</div>
+  <div class="g-phases">
+    <div class="g-phase">
+      <div class="phase-label"><span class="arrow-box">→</span> PHASE 01</div>
+      <div class="phase-month">February</div>
+      <div class="phase-body">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore.</div>
+    </div>
+    <div class="g-phase">
+      <div class="phase-label"><span class="arrow-box">→</span> PHASE 02</div>
+      <div class="phase-month">March</div>
+      <div class="phase-body">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore.</div>
+    </div>
+    <div class="g-phase">
+      <div class="phase-label"><span class="arrow-box">→</span> PHASE 03</div>
+      <div class="phase-month">April</div>
+      <div class="phase-body">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore.</div>
+    </div>
+  </div>
+</div>
+
+<!-- H — ITEMS + PHOTO -->
+<div class="page" id="sH">
+  <div class="h-brand">
+    <div class="h-brand-icon"></div>
+    Rimberio
+  </div>
+  <div class="h-title">Operational<br>Highlights</div>
+  <div class="h-subhead">01. Company Vision and Mission</div>
+  <div class="h-items">
+    <div class="h-item">
+      <div class="h-item-head">
+        <div class="h-item-icon">⚙</div>Operation
+      </div>
+      <div class="h-item-body">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec vitae elit sed est dapibus mattis est nisi arcu mauris diam.</div>
+    </div>
+    <div class="h-item">
+      <div class="h-item-head">
+        <div class="h-item-icon">📊</div>Marketing
+      </div>
+      <div class="h-item-body">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec vitae elit sed est dapibus mattis est nisi arcu mauris diam.</div>
+    </div>
+    <div class="h-item">
+      <div class="h-item-head">
+        <div class="h-item-icon">📢</div>Advertising
+      </div>
+      <div class="h-item-body">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec vitae elit sed est dapibus mattis est nisi arcu mauris diam.</div>
+    </div>
+    <div class="h-item">
+      <div class="h-item-head">
+        <div class="h-item-icon">↺</div>Other
+      </div>
+      <div class="h-item-body">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec vitae elit sed est dapibus mattis est nisi arcu mauris diam.</div>
+    </div>
+  </div>
+  <div class="ph h-photo"></div>
+</div>
+
+<!-- I — METRICS + PHOTO -->
+<div class="page" id="sI">
+  <div class="eyebrow-bar">
+    <span class="eyebrow-l">INGOUDE COMPANY</span>
+    <span class="eyebrow-r"></span>
+  </div>
+  <div style="position:absolute;top:7%;left:var(--lm);font-size:clamp(14px,5.5vw,48px);font-weight:900;color:var(--dkblue)">Problem</div>
+  <div class="i-cards">
+    <div class="i-card">
+      <div class="arrow-box">→</div>
+      <div>
+        <div class="i-num">25%</div>
+        <div class="i-desc">Monthly revenue loss</div>
+      </div>
+    </div>
+    <div class="i-card">
+      <div class="arrow-box">→</div>
+      <div>
+        <div class="i-num">17%</div>
+        <div class="i-desc">Customers lost.</div>
+      </div>
+    </div>
+    <div class="i-card">
+      <div class="arrow-box">→</div>
+      <div>
+        <div class="i-num">40%</div>
+        <div class="i-desc">Hours a week spent doing automatable jobs</div>
+      </div>
+    </div>
+  </div>
+  <div class="ph i-photo"></div>
+  <div class="i-arrow">→</div>
+  <div class="lime-stripe"></div>
+  <div class="i-body">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</div>
+</div>
+
+<!-- J — STATS GRID -->
+<div class="page" id="sJ">
+  <div class="eyebrow-bar">
+    <span class="eyebrow-l">INGOUDE COMPANY</span>
+    <span class="eyebrow-r"></span>
+  </div>
+  <div style="position:absolute;top:7%;left:var(--lm);font-size:clamp(14px,5.5vw,48px);font-weight:900;color:var(--dkblue)">Who We Are</div>
+  <div class="ph j-photo"></div>
+  <div class="j-arrow">→</div>
+  <div class="j-grid">
+    <div class="j-card">
+      <div class="arrow-box">→</div>
+      <div>
+        <div class="i-num">2021</div>
+        <div class="i-desc">Your firm is founded.</div>
+      </div>
+    </div>
+    <div class="j-card">
+      <div class="arrow-box">→</div>
+      <div>
+        <div class="i-num">275</div>
+        <div class="i-desc">Employees</div>
+      </div>
+    </div>
+    <div class="j-card">
+      <div class="arrow-box">→</div>
+      <div>
+        <div class="i-num">550+</div>
+        <div class="i-desc">Happy clients</div>
+      </div>
+    </div>
+    <div class="j-card">
+      <div class="arrow-box">→</div>
+      <div>
+        <div class="i-num">7</div>
+        <div class="i-desc">Offices around the world</div>
+      </div>
+    </div>
+  </div>
+  <div class="lime-stripe"></div>
+  <div class="j-body">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</div>
+</div>
+
+<!-- K — VISION / MISSION -->
+<div class="page" id="sK">
+  <div class="k-date">February 15, 2038</div>
+  <div class="ph k-photo"></div>
+  <div class="k-vision-title">VISION</div>
+  <div class="k-vision-body">A vision needs to be explain further and in detail because it is one of main point about your future projection and your best goal.</div>
+  <div class="k-divider"></div>
+  <div class="k-mission-title">MISSION</div>
+  <div class="k-grid">
+    <div class="k-cell">
+      <div class="k-cell-head">01</div>
+      <div class="k-cell-body">Explain your mission to define how the vision can be done.</div>
+    </div>
+    <div class="k-cell">
+      <div class="k-cell-head">02</div>
+      <div class="k-cell-body">A detailed explanation of your goal will help identify how to achieve the vision.</div>
+    </div>
+    <div class="k-cell">
+      <div class="k-cell-head">03</div>
+      <div class="k-cell-body">If you explain your goal, it will be easier to achieve the vision.</div>
+    </div>
+    <div class="k-cell">
+      <div class="k-cell-head">04</div>
+      <div class="k-cell-body">Explaining your objective will facilitate the realization of the vision.</div>
+    </div>
+  </div>
+  <div class="k-footer">
+    <span>www.reallygreatsite.com</span>
+    <span>02</span>
+  </div>
+</div>
+
+<!-- L — IMPACT STATEMENT -->
+<div class="page" id="sL">
+  <div class="l-brand">Thynk Unlimited</div>
+  <div class="l-title">Help businesses<br>succeed by providing<br>them with innovative<br>and effective solutions.</div>
+  <div class="l-bottom">
+    <div class="ph l-photo"></div>
+    <div class="l-box">
+      <div class="l-box-head">Introduction</div>
+      <div class="l-box-body">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</div>
+    </div>
+  </div>
+</div>
+
+</div><!-- #slide-area -->
+
+<script>
+const pages = document.querySelectorAll('.page');
+const tabs  = document.querySelectorAll('#tabs button');
+let cur = 0;
+function go(i) {
+  pages[cur].classList.remove('active'); tabs[cur].classList.remove('active');
+  cur = (i + pages.length) % pages.length;
+  pages[cur].classList.add('active'); tabs[cur].classList.add('active');
+}
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') go(cur+1);
+  if (e.key === 'ArrowLeft')  go(cur-1);
+});
+</script>
+</body>
+</html>

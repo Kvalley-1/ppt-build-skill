@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<title>Section AI Proficiency Report 風（非官方風格研究）— All Layouts Demo</title>
+<style>
+/* ============================================================
+   :root px→pt 換算層（依 template-entry-sop.md 規定）
+   本套為 A4 直式：8.27 × 11.69 in = 595.4 × 841.7 pt
+   96dpi 螢幕換算：1pt = 1.33333px，故 794×1122px ≈ 595.4×841.7pt
+   ============================================================ */
+:root{
+  --slide-w:    794px;    /* A4 直式寬（595.4pt × 4/3）*/
+  --slide-h:    1122px;   /* A4 直式高（841.7pt × 4/3）*/
+  --px-per-pt:  0.75;     /* pt = px × 0.75（96dpi 標準換算，與版面寬高比無關）*/
+  --pt:         1.33333px;
+
+  /* ── 中文排版基準（數字出處：chinese-font.md）── */
+  --lh-body:    1.65;
+  --lh-bullet:  1.75;
+  --ls-cn-head: 0.05em;
+
+  /* ── 色票（design DNA：純黑 + 螢光拼貼 + 襯線大字）── */
+  --bg-black:     #0A0A0A;
+  --bg-light:     #EDEDF3;
+  --white:        #FAFAFA;
+  --ink:          #1A1A1E;
+  --muted-dark:   #9CA3AF;  /* 次要文字（黑底）*/
+  --muted-light:  #5B5B66;  /* 次要文字（淺底）*/
+
+  /* 強調色（裝飾用：icon、圖表分塊、細線、pill；不承載直接壓字的大面積底色）*/
+  --neon-pink:    #E826D2;
+  --neon-lime:    #C5FF3A;
+  --neon-cyan:    #40E8D0;
+  --neon-violet:  #8B5CF6;
+  --neon-orange:  #FF8A3D;
+  --neon-yellow:  #FFE045;
+
+  /* 卡片底色（已加深，確保白字對比 ≥4.5:1，見 analysis.md 色票說明）*/
+  --card-pink:    #C71FB0;
+  --card-violet:  #6D28D9;
+
+  /* ── 字型堆疊：一律以 Microsoft YaHei UI 起首（G2 強制）── */
+  --font-cn:    'Microsoft YaHei UI', 'Noto Sans TC', 'PingFang TC', 'Heiti TC', sans-serif;
+  --font-title: 'Microsoft YaHei UI', 'Noto Serif TC', 'Songti TC', Georgia, serif;
+  --font-mono:  'Microsoft YaHei UI', 'SF Mono', Menlo, monospace;
+}
+
+*{box-sizing:border-box; margin:0; padding:0;}
+body{
+  background:#3a3a42;
+  font-family:var(--font-cn);
+  color:var(--ink);
+}
+img{max-width:100%; display:block;}
+
+/* ============================================================
+   #viewer — 檢視器外殼（頁籤／頁碼標籤／快捷鍵提示）
+   全部包在 #viewer 內，selector 帶 # 前綴 → G1 字級稽核自動排除
+   （字型仍需 Microsoft YaHei UI 起首，G2 沒有排除）
+   ============================================================ */
+#viewer{
+  position:sticky; top:0; z-index:50;
+  background:#1c1c22; border-bottom:1px solid #3a3a42;
+  padding:14px 20px;
+  font-family:var(--font-cn);
+}
+#viewer .demo-title{ color:#fff; font-size:15px; font-weight:700; letter-spacing:.02em; }
+#viewer .demo-sub{ color:#9a9aa5; font-size:12px; margin-top:2px; }
+#viewer .tabs{ display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+#viewer .tabs a{
+  display:inline-block; padding:6px 12px; border-radius:6px;
+  background:#2a2a33; color:#d8d8de; text-decoration:none;
+  font-size:12px; font-weight:600; letter-spacing:.03em;
+  border:1px solid #3a3a42;
+}
+#viewer .tabs a:hover{ background:#3a3a46; color:#fff; }
+#viewer .kbd{ color:#77778a; font-size:11px; margin-top:10px; }
+
+/* ============================================================
+   .slide 基座 — 固定 px 寬高（禁止 vw/vh/%/clamp 讓它浮動）
+   ============================================================ */
+.stage{ display:flex; flex-direction:column; align-items:center; gap:40px; padding:40px 0 120px; }
+.slide{
+  position:relative;
+  width:var(--slide-w);
+  height:var(--slide-h);
+  overflow:hidden;
+  box-shadow:0 8px 40px rgba(0,0,0,.5);
+  font-family:var(--font-cn);
+}
+.slide-label{
+  color:#8a8a96; font-size:13px; font-weight:700; letter-spacing:.04em;
+  font-family:var(--font-cn);
+}
+
+/* ── 共用：頁腳 ── */
+.pagefoot{
+  position:absolute; left:56px; right:56px; bottom:42px;
+}
+.pagefoot .rule{ height:1px; background:currentColor; opacity:.25; margin-bottom:10px; }
+.pagefoot .row{ display:flex; justify-content:space-between; align-items:center; }
+.u-note, .u-eyebrow, .u-pagenum{ font-family:var(--font-cn); }
+.u-eyebrow{ font-size:13px; font-weight:700; letter-spacing:.14em; }
+.u-pagenum{ font-size:13px; font-weight:600; }
+.u-note{ font-size:13px; }
+
+/* ============================================================
+   版型 A — 封面 Hero（黑底）
+   ============================================================ */
+.slide-A{ background:var(--bg-black); color:var(--white); }
+.A-wordmark{
+  position:absolute; left:56px; top:56px;
+  display:flex; align-items:center; gap:10px;
+}
+.A-wordmark .mark{ width:22px; height:22px; border-radius:6px; background:var(--neon-lime); }
+.A-wordmark .u-eyebrow{ font-weight:700; letter-spacing:.14em; color:var(--white); }
+.A-title{
+  position:absolute; left:56px; top:168px; width:640px;
+  font-family:var(--font-title); font-weight:700;
+  font-size:88px; line-height:1.06; letter-spacing:.01em;
+  color:var(--white);
+}
+.A-rule{ position:absolute; left:56px; top:498px; width:90px; height:2px; background:var(--white); opacity:.5; }
+.A-sub{
+  position:absolute; left:56px; top:524px; width:682px;
+  font-size:27px; line-height:1.5; color:var(--muted-dark);
+  display:flex; align-items:center; flex-wrap:wrap; gap:10px 0;
+}
+.A-sub .pill{
+  display:inline-flex; align-items:center; margin-left:8px;
+  padding:8px 18px; border-radius:999px; background:var(--neon-pink);
+  color:var(--bg-black); font-weight:700; font-size:24px;
+}
+/* 拼貼裝飾區（純 CSS 幾何色塊，無版權疑慮的抽象構成，取代原稿的攝影拼貼）*/
+.A-collage{ position:absolute; left:56px; top:610px; width:682px; height:398px; }
+.A-collage .blk{ position:absolute; border-radius:10px; }
+.A-collage .b1{ left:0;   top:60px;  width:130px; height:260px; background:linear-gradient(180deg,var(--neon-violet),var(--neon-pink)); transform:rotate(-4deg); }
+.A-collage .b2{ left:150px; top:20px; width:130px; height:300px; background:var(--neon-lime); transform:rotate(3deg); }
+.A-collage .b3{ left:300px; top:90px; width:130px; height:230px; background:linear-gradient(180deg,var(--neon-cyan),var(--neon-violet)); transform:rotate(-2deg); }
+.A-collage .b4{ left:450px; top:40px; width:120px; height:280px; background:var(--neon-yellow); transform:rotate(4deg); }
+.A-collage .b5{ left:566px; top:110px; width:116px; height:210px; background:linear-gradient(180deg,var(--neon-orange),var(--neon-pink)); transform:rotate(-3deg); }
+.A-collage .u-note{
+  position:absolute; left:0; bottom:0; color:var(--muted-dark);
+  background:var(--bg-black); padding:4px 0;
+}
+
+/* ============================================================
+   版型 B — 內文書信頁（淺底：標題 + 4 段落 + 署名）
+   ============================================================ */
+.slide-B{ background:var(--bg-light); color:var(--ink); }
+.B-title{
+  position:absolute; left:56px; top:80px; width:682px; text-align:center;
+  font-family:var(--font-title); font-weight:700; font-size:48px; color:var(--ink);
+}
+.B-body{
+  position:absolute; left:56px; top:180px; width:682px;
+  font-size:26px; line-height:var(--lh-body); color:var(--ink);
+}
+.B-body p{ margin-bottom:22px; }
+.B-sign{
+  position:absolute; left:56px; top:830px; width:682px;
+  display:flex; align-items:center; gap:16px;
+}
+.B-sign .avatar{
+  width:74px; height:74px; border-radius:50%;
+  background:linear-gradient(135deg,var(--neon-pink),var(--neon-yellow));
+}
+.B-sign .name{ font-size:26px; font-weight:700; color:var(--ink); }
+.B-sign .role{ font-size:24px; color:var(--muted-light); margin-top:2px; }
+
+/* ============================================================
+   版型 C — 圓餅圖數據頁（淺底：標題 + 段落 + Donut + Legend）
+   ============================================================ */
+.slide-C{ background:var(--bg-light); color:var(--ink); }
+.C-title{
+  position:absolute; left:56px; top:56px; width:682px;
+  font-family:var(--font-title); font-weight:700; font-size:48px; color:var(--ink);
+}
+.C-body{
+  position:absolute; left:56px; top:150px; width:682px;
+  font-size:25px; line-height:var(--lh-body); color:var(--ink);
+}
+.C-body p{ margin-bottom:16px; }
+.C-donut{
+  position:absolute; left:56px; top:560px; width:280px; height:280px;
+  border-radius:50%;
+  background:conic-gradient(
+    var(--neon-violet) 0% 40%,
+    var(--neon-cyan) 40% 70%,
+    var(--neon-orange) 70% 85%,
+    var(--neon-lime) 85% 95%,
+    var(--neon-pink) 95% 100%
+  );
+}
+.C-donut::after{
+  content:""; position:absolute; left:50%; top:50%; width:170px; height:170px;
+  background:var(--bg-light); border-radius:50%; transform:translate(-50%,-50%);
+}
+.C-donut .center{
+  position:absolute; left:50%; top:50%; width:160px; transform:translate(-50%,-50%);
+  text-align:center; font-size:24px; font-weight:700; line-height:1.3; color:var(--ink);
+}
+.C-legend{ position:absolute; left:360px; top:576px; width:378px; }
+.C-legend .item{ display:flex; align-items:center; gap:12px; margin-bottom:20px; }
+.C-legend .dot{ width:20px; height:20px; border-radius:5px; flex:0 0 auto; }
+.C-legend .lab{ font-size:24px; font-weight:600; color:var(--ink); }
+.C-legend .val{ font-size:24px; font-weight:700; color:var(--muted-light); margin-left:auto; font-family:var(--font-mono); }
+
+/* ============================================================
+   版型 D — 五類色塊卡片（淺底：標題 + 簡介 + 5 張色塊卡）
+   ============================================================ */
+.slide-D{ background:var(--bg-light); color:var(--ink); }
+.D-title{
+  position:absolute; left:56px; top:48px; width:682px;
+  font-family:var(--font-title); font-weight:700; font-size:44px; line-height:1.16; color:var(--ink);
+}
+.D-title .hl{ text-decoration: underline; text-decoration-color:var(--neon-yellow); text-decoration-thickness:6px; text-underline-offset:4px; }
+.D-intro{
+  position:absolute; left:56px; top:163px; width:682px;
+  font-size:25px; line-height:var(--lh-body); color:var(--muted-light);
+}
+.D-cards{ position:absolute; left:56px; top:224px; width:682px; }
+.D-card{
+  display:flex; align-items:center; gap:16px;
+  height:150px; padding:16px; border-radius:14px; margin-bottom:14px;
+}
+.D-card .icon{
+  flex:0 0 auto; width:100px; height:100px; border-radius:50%;
+  background:rgba(0,0,0,.12);
+  display:flex; align-items:center; justify-content:center;
+}
+.D-card .icon svg{ width:52px; height:52px; }
+.D-card .txt{ flex:1 1 auto; }
+.D-card .name{ font-size:26px; font-weight:700; letter-spacing:.04em; margin-bottom:6px; }
+.D-card .desc{ font-size:24px; line-height:1.65; }
+.D-card.c1{ background:var(--card-pink); color:var(--white); }
+.D-card.c2{ background:var(--neon-lime); color:var(--bg-black); }
+.D-card.c3{ background:var(--neon-cyan); color:var(--bg-black); }
+.D-card.c4{ background:var(--card-violet); color:var(--white); }
+.D-card.c5{ background:var(--neon-orange); color:var(--bg-black); }
+
+/* ============================================================
+   版型 E — 人物側寫詳細頁（整頁彩底：標題 + 左欄 + 右欄雙軌數據）
+   ============================================================ */
+.slide-E{ background:var(--card-violet); color:var(--white); }
+.E-title{
+  position:absolute; left:56px; top:64px; width:682px;
+  font-family:var(--font-title); font-weight:700; font-size:56px; color:var(--white);
+}
+.E-sub{
+  position:absolute; left:56px; top:150px; width:682px;
+  font-size:25px; line-height:var(--lh-body); color:#E9E2FF;
+}
+.E-icon{
+  position:absolute; left:56px; top:270px; width:280px; height:280px;
+  border-radius:24px; background:rgba(255,255,255,.10);
+  display:flex; align-items:center; justify-content:center;
+}
+.E-icon svg{ width:150px; height:150px; }
+.E-syn{ position:absolute; left:56px; top:592px; width:280px; }
+.E-syn .h{ font-size:24px; font-weight:700; margin-bottom:10px; }
+.E-syn .p{ font-size:24px; line-height:var(--lh-body); color:#E9E2FF; }
+.E-right{ position:absolute; left:376px; top:270px; width:362px; }
+.E-right .block{ margin-bottom:22px; }
+.E-right .h{ font-size:24px; font-weight:700; margin-bottom:10px; }
+.E-right .sub{ font-size:24px; color:#E9E2FF; font-weight:400; }
+.E-stat-row{ display:flex; align-items:center; gap:12px; margin-bottom:10px; }
+.E-stat-row .lab{ width:130px; font-size:24px; flex:0 0 auto; }
+.E-stat-row .bar{ flex:1 1 auto; height:16px; background:rgba(255,255,255,.18); border-radius:8px; overflow:hidden; }
+.E-stat-row .bar i{ display:block; height:100%; background:var(--neon-yellow); border-radius:8px; }
+.E-stat-row .val{ width:70px; text-align:right; font-size:24px; font-weight:700; font-family:var(--font-mono); }
+.E-trait{ font-size:24px; line-height:var(--lh-bullet); margin-bottom:8px; padding-left:24px; position:relative; }
+.E-trait::before{ content:"—"; position:absolute; left:0; color:var(--neon-yellow); }
+
+/* ============================================================
+   版型 F — 長條圖統計頁（淺底：粗體副標題 + 段落 + 疊層長條圖）
+   ============================================================ */
+.slide-F{ background:var(--bg-light); color:var(--ink); }
+.F-eyebrow{
+  position:absolute; left:56px; top:56px; width:682px;
+  font-size:30px; font-weight:700; letter-spacing:.02em; color:var(--ink);
+}
+.F-body{
+  position:absolute; left:56px; top:112px; width:682px;
+  font-size:25px; line-height:var(--lh-body); color:var(--ink);
+}
+.F-body p{ margin-bottom:16px; }
+.F-chart-title{
+  position:absolute; left:56px; top:400px; width:682px;
+  font-size:24px; font-weight:700; letter-spacing:.02em; color:var(--muted-light);
+}
+.F-legend{ position:absolute; left:56px; top:442px; width:682px; display:flex; gap:28px; }
+.F-legend .item{ display:flex; align-items:center; gap:8px; font-size:24px; color:var(--ink); }
+.F-legend .sw{ width:18px; height:18px; border-radius:3px; }
+.F-bars{ position:absolute; left:56px; top:490px; width:682px; height:380px; display:flex; align-items:flex-end; gap:24px; }
+.F-col{ flex:1 1 0; display:flex; flex-direction:column; align-items:center; height:100%; justify-content:flex-end; }
+.F-col .stack{ width:100%; display:flex; flex-direction:column-reverse; border-radius:6px; overflow:hidden; }
+.F-col .seg{ display:flex; align-items:center; justify-content:center; font-size:24px; font-weight:700; color:var(--bg-black); }
+.F-col .seg.dark{ color:var(--white); }
+.F-col .name{ margin-top:14px; font-size:24px; font-weight:700; text-align:center; color:var(--ink); }
+
+/* ============================================================
+   版型 G — 結尾服務頁（淺底：標題 + 段落 + 條列 + CTA + checklist）
+   ============================================================ */
+.slide-G{ background:var(--bg-light); color:var(--ink); }
+.G-title{
+  position:absolute; left:56px; top:56px; width:682px;
+  font-family:var(--font-title); font-weight:700; font-size:48px; color:var(--ink);
+}
+.G-body{
+  position:absolute; left:56px; top:132px; width:682px;
+  font-size:25px; line-height:var(--lh-body); color:var(--ink);
+}
+.G-h2{
+  position:absolute; left:56px; width:682px;
+  font-size:26px; font-weight:700; color:var(--ink);
+}
+.G-list{ position:absolute; left:56px; width:682px; }
+.G-item{ display:flex; gap:14px; margin-bottom:16px; }
+.G-item .star{ flex:0 0 auto; width:28px; height:28px; margin-top:2px; }
+.G-item .t{ font-size:24px; font-weight:700; margin-bottom:4px; }
+.G-item .d{ font-size:24px; line-height:1.55; color:var(--muted-light); }
+.G-cta{
+  position:absolute; left:56px; top:790px; width:682px;
+  display:flex; align-items:center; gap:20px;
+}
+.G-cta .btn{
+  display:inline-block; padding:16px 36px; border-radius:999px;
+  background:var(--card-pink); color:var(--white); font-size:24px; font-weight:700;
+}
+.G-cta .note{ font-size:24px; color:var(--muted-light); line-height:1.4; }
+.G-check{ position:absolute; left:56px; top:876px; width:682px; }
+.G-check .row{ display:flex; align-items:center; gap:12px; font-size:24px; margin-bottom:12px; }
+.G-check .ck{ width:24px; height:24px; border-radius:6px; background:var(--neon-lime); flex:0 0 auto; }
+</style>
+</head>
+<body>
+
+<div id="viewer">
+  <div class="demo-title">Section AI Proficiency Report 風 — 全版型 Demo（非官方風格研究）</div>
+  <div class="demo-sub">core-layouts / section-ai-proficiency-report ｜ A4 直式 595.4×841.7pt（794×1122px @96dpi）｜ 7 版型</div>
+  <div class="tabs">
+    <a href="#A">A 封面</a>
+    <a href="#B">B 書信內文</a>
+    <a href="#C">C 圓餅數據</a>
+    <a href="#D">D 五類卡片</a>
+    <a href="#E">E 人物側寫</a>
+    <a href="#F">F 長條統計</a>
+    <a href="#G">G 結尾服務</a>
+  </div>
+  <div class="kbd">垂直捲動瀏覽全部版型；每張投影片為固定 794×1122px（不隨視窗縮放）</div>
+</div>
+
+<div class="stage">
+
+<!-- ============ A：封面 Hero ============ -->
+<div class="slide-label" id="A">版型 A ｜封面 Hero（黑底 + 襯線大標 + 拼貼裝飾）</div>
+<section class="slide slide-A">
+  <div class="A-wordmark"><span class="mark"></span><span class="u-eyebrow">範例研究院</span></div>
+  <div class="A-title">AI<br>熟練度<br>全解讀</div>
+  <div class="A-rule"></div>
+  <div class="A-sub">多數組織仍未準備好<span class="pill">導入 AI</span></div>
+  <div class="A-collage">
+    <div class="blk b1"></div><div class="blk b2"></div><div class="blk b3"></div>
+    <div class="blk b4"></div><div class="blk b5"></div>
+    <div class="u-note">示意拼貼視覺（實案請置換品牌攝影素材，不沿用原始 PDF 版權圖片）</div>
+  </div>
+</section>
+
+<!-- ============ B：書信內文 ============ -->
+<div class="slide-label" id="B">版型 B ｜書信內文頁（淺底 + 置中襯線標題 + 4 段內文 + 署名）</div>
+<section class="slide slide-B">
+  <div class="B-title">致讀者的一封信</div>
+  <div class="B-body">
+    <p>這一年來，越來越多團隊開始試用 AI 工具，但「試用」和「用出成效」之間，往往還隔著一段距離。很多人都會用，卻還沒找到適合自己工作、可以天天重複的固定用法。</p>
+    <p>我們用問卷和訪談，請一群不同產業的知識工作者分享自己的使用情況，想弄清楚一件事：公司對 AI 的期待，跟員工實際的使用能力，中間差了多少。</p>
+    <p>整體來看，多數人願意嘗試，卡住的地方是缺少清楚的指引和練習機會。使用規範、實作訓練、主管支持，少了任何一樣，使用習慣都很難建立起來。這份範例報告會把這些現況一項一項整理出來。</p>
+    <p>如果你正在規劃團隊的 AI 導入，希望這份範例報告能給你一些下一步的參考。</p>
+  </div>
+  <div class="B-sign">
+    <div class="avatar"></div>
+    <div>
+      <div class="name">署名人姓名</div>
+      <div class="role">範例研究院・研究總監</div>
+    </div>
+  </div>
+  <div class="pagefoot"><div class="rule"></div><div class="row"><span class="u-eyebrow">AI 熟練度報告</span><span class="u-pagenum">02</span></div></div>
+</section>
+
+<!-- ============ C：圓餅數據 ============ -->
+<div class="slide-label" id="C">版型 C ｜圓餅圖數據頁（淺底 + 段落 + Donut + 條列圖例，大數字取代密集表格）</div>
+<section class="slide slide-C">
+  <div class="C-title">我們的調查結果</div>
+  <div class="C-body">
+    <p>在這份範例樣本中，多數受訪者仍處於 AI 使用的起步階段：40% 為「AI 入門者」，30% 為「AI 探索者」，只有 15% 具備成熟的使用能力（實踐者＋領航者），另有 15% 是幾乎不用的「旁觀者」。</p>
+    <p>換句話說，能把 AI 穩定用在日常工作的人還是少數。想縮小這段落差，可以從訂出清楚的使用規範、安排貼近實際工作的練習開始，再定期回頭檢視大家的使用狀況。</p>
+  </div>
+  <div class="C-donut"><div class="center">AI 使用者<br>分類佔比</div></div>
+  <div class="C-legend">
+    <div class="item"><span class="dot" style="background:var(--neon-violet)"></span><span class="lab">AI 入門者</span><span class="val">40%</span></div>
+    <div class="item"><span class="dot" style="background:var(--neon-cyan)"></span><span class="lab">AI 探索者</span><span class="val">30%</span></div>
+    <div class="item"><span class="dot" style="background:var(--neon-orange)"></span><span class="lab">AI 旁觀者</span><span class="val">15%</span></div>
+    <div class="item"><span class="dot" style="background:var(--neon-lime)"></span><span class="lab">AI 實踐者</span><span class="val">10%</span></div>
+    <div class="item"><span class="dot" style="background:var(--neon-pink)"></span><span class="lab">AI 領航者</span><span class="val">5%</span></div>
+  </div>
+  <div class="pagefoot"><div class="rule"></div><div class="row"><span class="u-eyebrow">AI 熟練度報告</span><span class="u-note">示意數據，非真實調查結果</span><span class="u-pagenum">04</span></div></div>
+</section>
+
+<!-- ============ D：五類色塊卡片 ============ -->
+<div class="slide-label" id="D">版型 D ｜五類色塊卡片（淺底 + 5 張跳色圓角卡，icon + 標題 + 說明）</div>
+<section class="slide slide-D">
+  <div class="D-title">知識工作者的<span class="hl">五種 AI 類型</span></div>
+  <div class="D-intro">五種分類，看懂團隊目前的 AI 準備程度</div>
+  <div class="D-cards">
+    <div class="D-card c1">
+      <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></div>
+      <div class="txt"><div class="name">AI 領航者</div><div class="desc">已把 AI 排進日常工作流程，會主動分享做法，帶著同事一起用。</div></div>
+    </div>
+    <div class="D-card c2">
+      <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg></div>
+      <div class="txt"><div class="name">AI 實踐者</div><div class="desc">每週固定用 AI 處理幾項例行工作，熟悉常用工具的基本設定。</div></div>
+    </div>
+    <div class="D-card c3">
+      <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v6l4 2"/><circle cx="12" cy="12" r="9"/></svg></div>
+      <div class="txt"><div class="name">AI 探索者</div><div class="desc">偶爾拿 AI 試試新用法，成效時好時壞，還在找適合自己的方式。</div></div>
+    </div>
+    <div class="D-card c4">
+      <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2.5 6.5L21 11l-6.5 2.5L12 20l-2.5-6.5L3 11l6.5-2.5z"/></svg></div>
+      <div class="txt"><div class="name">AI 入門者</div><div class="desc">只用過幾次，多半是查資料或改文字，還不清楚能用在哪些工作上。</div></div>
+    </div>
+    <div class="D-card c5">
+      <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg></div>
+      <div class="txt"><div class="name">AI 旁觀者</div><div class="desc">目前沒有使用，想先看看別人的成果，再決定要不要投入時間學。</div></div>
+    </div>
+  </div>
+  <div class="pagefoot"><div class="rule"></div><div class="row"><span class="u-eyebrow">AI 熟練度報告</span><span class="u-pagenum">05</span></div></div>
+</section>
+
+<!-- ============ E：人物側寫詳細頁 ============ -->
+<div class="slide-label" id="E">版型 E ｜人物側寫詳細頁（整頁彩底 + 左欄 icon/摘要 + 右欄雙軌數據＋條列）</div>
+<section class="slide slide-E">
+  <div class="E-title">AI 入門者</div>
+  <div class="E-sub">多數覺得 AI 對工作有幫助（60%），但也擔心用錯出包（50%），希望公司提供更清楚的使用指引（70%）。</div>
+  <div class="E-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2l2.5 6.5L21 11l-6.5 2.5L12 20l-2.5-6.5L3 11l6.5-2.5z"/></svg></div>
+  <div class="E-syn">
+    <div class="h">AI 入門者側寫摘要</div>
+    <div class="p">多半只在查資料或潤飾文字時才打開 AI，一個月用不到幾次。他們不排斥新工具，但手邊缺少能照著做的範例，也不確定哪些資料可以放進去，於是停在起步階段。</div>
+  </div>
+  <div class="E-right">
+    <div class="block">
+      <div class="h">他們是誰</div>
+      <div class="sub">占本次範例樣本的 40%</div>
+    </div>
+    <div class="block">
+      <div class="h">能力落點<span class="sub">（百分位）</span></div>
+      <div class="E-stat-row"><span class="lab">AI 使用度</span><span class="bar"><i style="width:30%"></i></span><span class="val">30%</span></div>
+      <div class="E-stat-row"><span class="lab">AI 知識量</span><span class="bar"><i style="width:25%"></i></span><span class="val">25%</span></div>
+      <div class="E-stat-row"><span class="lab">AI 熟練度</span><span class="bar"><i style="width:15%"></i></span><span class="val">15%</span></div>
+    </div>
+    <div class="block">
+      <div class="h">常用工具</div>
+      <div class="E-stat-row"><span class="lab">工具 A</span><span class="bar"><i style="width:60%"></i></span><span class="val">60%</span></div>
+      <div class="E-stat-row"><span class="lab">工具 B</span><span class="bar"><i style="width:30%"></i></span><span class="val">30%</span></div>
+    </div>
+    <div class="block">
+      <div class="h">關鍵特徵</div>
+      <div class="E-trait">45% 不確定哪些資料可以放進 AI 工具</div>
+      <div class="E-trait">半數所屬公司還沒有明確的使用規範</div>
+      <div class="E-trait">僅 20% 參加過正式的 AI 使用訓練課程</div>
+    </div>
+  </div>
+  <div class="pagefoot"><div class="rule" style="opacity:.3"></div><div class="row"><span class="u-eyebrow">AI 熟練度報告</span><span class="u-note">示意數據，非真實調查結果</span><span class="u-pagenum">08</span></div></div>
+</section>
+
+<!-- ============ F：長條圖統計頁 ============ -->
+<div class="slide-label" id="F">版型 F ｜長條圖統計頁（淺底 + 粗體副標 + 段落 + 5 欄疊層長條圖，大數字取代原始表格）</div>
+<section class="slide slide-F">
+  <div class="F-eyebrow">溝通清晰的 AI 使用政策</div>
+  <div class="F-body">
+    <p>在這份範例中，60% 的員工任職於明確支持 AI 的公司，這群人也更常成為「AI 領航者」。</p>
+    <p>政策愈明確，員工愈敢嘗試；公司遲遲不表態的團隊，使用率普遍偏低。</p>
+  </div>
+  <div class="F-chart-title">各分類所屬公司的 AI 政策佔比</div>
+  <div class="F-legend">
+    <div class="item"><span class="sw" style="background:var(--ink)"></span>禁止使用</div>
+    <div class="item"><span class="sw" style="background:#fff;border:1px solid #ccc"></span>態度沉默</div>
+    <div class="item"><span class="sw" style="background:var(--neon-yellow)"></span>明確支持</div>
+  </div>
+  <div class="F-bars">
+    <div class="F-col">
+      <div class="stack" style="height:100%">
+        <div class="seg dark" style="height:90%;background:var(--neon-yellow);color:var(--ink)">90%</div>
+        <div class="seg" style="height:10%;background:#fff"></div>
+      </div>
+      <div class="name">AI 領航者</div>
+    </div>
+    <div class="F-col">
+      <div class="stack" style="height:100%">
+        <div class="seg dark" style="height:80%;background:var(--neon-yellow);color:var(--ink)">80%</div>
+        <div class="seg" style="height:15%;background:#fff">15%</div>
+        <div class="seg dark" style="height:5%;background:var(--ink)"></div>
+      </div>
+      <div class="name">AI 實踐者</div>
+    </div>
+    <div class="F-col">
+      <div class="stack" style="height:100%">
+        <div class="seg dark" style="height:70%;background:var(--neon-yellow);color:var(--ink)">70%</div>
+        <div class="seg" style="height:20%;background:#fff">20%</div>
+        <div class="seg dark" style="height:10%;background:var(--ink)"></div>
+      </div>
+      <div class="name">AI 探索者</div>
+    </div>
+    <div class="F-col">
+      <div class="stack" style="height:100%">
+        <div class="seg dark" style="height:50%;background:var(--neon-yellow);color:var(--ink)">50%</div>
+        <div class="seg" style="height:30%;background:#fff">30%</div>
+        <div class="seg dark" style="height:20%;background:var(--ink)">20%</div>
+      </div>
+      <div class="name">AI 入門者</div>
+    </div>
+    <div class="F-col">
+      <div class="stack" style="height:100%">
+        <div class="seg dark" style="height:40%;background:var(--neon-yellow);color:var(--ink)">40%</div>
+        <div class="seg" style="height:30%;background:#fff">30%</div>
+        <div class="seg dark" style="height:30%;background:var(--ink)">30%</div>
+      </div>
+      <div class="name">AI 旁觀者</div>
+    </div>
+  </div>
+  <div class="pagefoot"><div class="rule"></div><div class="row"><span class="u-eyebrow">AI 熟練度報告</span><span class="u-note">示意數據，非真實調查結果</span><span class="u-pagenum">16</span></div></div>
+</section>
+
+<!-- ============ G：結尾服務頁 ============ -->
+<div class="slide-label" id="G">版型 G ｜結尾服務頁（淺底 + 標題 + 段落 + 三條列 + CTA 藥丸 + checklist）</div>
+<section class="slide slide-G">
+  <div class="G-title">我們如何協助</div>
+  <div class="G-body">AI 導入是一段旅程，訓練只是其中一小部分。無論你的團隊現在走到哪一步，我們都能陪你往下走。</div>
+  <div class="G-h2" style="top:250px;">我們能提供的協助</div>
+  <div class="G-list" style="top:300px;">
+    <div class="G-item">
+      <div class="star" style="background:var(--neon-pink);border-radius:8px"></div>
+      <div><div class="t">AI 熟練度健診</div><div class="d">用同一份調查工具，替你的團隊做基準測試，對照產業水準給出具體建議。</div></div>
+    </div>
+    <div class="G-item">
+      <div class="star" style="background:var(--neon-lime);border-radius:8px"></div>
+      <div><div class="t">客製化訓練課程</div><div class="d">依公司政策、使用場景與慣用工具客製，從半天工作坊到一個月密集班都能設計。</div></div>
+    </div>
+    <div class="G-item">
+      <div class="star" style="background:var(--neon-cyan);border-radius:8px"></div>
+      <div><div class="t">團隊持續賦能</div><div class="d">提供團隊長期可用的課程資源，讓 AI 能力不是上完一堂課就結束。</div></div>
+    </div>
+  </div>
+  <div class="G-cta">
+    <div class="btn">立即洽談</div>
+    <div class="note">預約一次 30 分鐘<br>了解怎麼開始</div>
+  </div>
+  <div class="G-check">
+    <div class="row"><span class="ck"></span>造訪官網了解完整課程地圖</div>
+    <div class="row"><span class="ck"></span>下載免費的《AI 導入執行手冊》</div>
+    <div class="row"><span class="ck"></span>訂閱每週 AI 趨勢電子報</div>
+  </div>
+  <div class="pagefoot"><div class="rule"></div><div class="row"><span class="u-eyebrow">AI 熟練度報告</span><span class="u-pagenum">26</span></div></div>
+</section>
+
+</div>
+</body>
+</html>
